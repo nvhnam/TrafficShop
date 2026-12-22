@@ -97,6 +97,60 @@ test("find_products filters the shop list and the reply is checked against its r
   assert.match(promptText(m1.doGenerateCalls[1]), /shownOnTheShopList/);
 });
 
+test("a second search tells the model that the shop list was replaced", async () => {
+  const first = { foodGroup: "Beverages", greenOnlyFor: ["sugars"] };
+  const second = { foodGroup: "Beverages" };
+  let seen = "";
+  const m1 = scripted("m1", [
+    call("find_products", first, "call-1"),
+    call("find_products", second, "call-2"),
+    (options) => {
+      seen = promptText(options);
+      return say("The product list now shows beverages.");
+    },
+  ]);
+  const out = await answer(ask("drinks"), useModels({ m1 }));
+  const shown = findProducts(ruleBase, catalogue, second);
+  const replaced = findProducts(ruleBase, catalogue, first);
+  assert.equal(out.actions.length, 1);
+  assert.equal(out.actions[0].total, shown.total);
+  assert.ok(seen.includes("The shop page now shows only this list"));
+  assert.ok(seen.includes(`(${shown.total} products)`));
+  assert.ok(seen.includes(`(${replaced.total} products)`));
+});
+
+test("a search that finds nothing tells the model which list is still shown", async () => {
+  const first = { foodGroup: "Beverages", greenOnlyFor: ["sugars"] };
+  let seen = "";
+  const m1 = scripted("m1", [
+    call("find_products", first, "call-1"),
+    call("find_products", { search: "zzzz no such product" }, "call-2"),
+    (options) => {
+      seen = promptText(options);
+      return say("The product list now shows beverages.");
+    },
+  ]);
+  const out = await answer(ask("drinks"), useModels({ m1 }));
+  const kept = findProducts(ruleBase, catalogue, first);
+  assert.equal(out.actions[0].total, kept.total);
+  assert.ok(seen.includes("The shop page still shows your earlier list"));
+});
+
+test("one search, or the same search twice, gives no list note", async () => {
+  const query = { foodGroup: "Beverages", greenOnlyFor: ["sugars"] };
+  let seen = "";
+  const m1 = scripted("m1", [
+    call("find_products", query, "call-1"),
+    call("find_products", query, "call-2"),
+    (options) => {
+      seen = promptText(options);
+      return say("The product list now shows beverages.");
+    },
+  ]);
+  await answer(ask("drinks"), useModels({ m1 }));
+  assert.ok(!seen.includes("listNote"));
+});
+
 test("a reply that fails the check gets one more draft with the store's note", async () => {
   const m1 = scripted("m1", [say("This cake has 99 g of sugars per 100 g."), say("This cake has 29 g of sugars per 100 g, which is red.")]);
   const out = await answer(ask("How much sugar?", { page: { type: "product", productId: cake.id } }), useModels({ m1 }));

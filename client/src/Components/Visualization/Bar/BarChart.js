@@ -10,10 +10,9 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { NutrientsData } from "../Nutrients/NutrientsData.js";
-import getColor from "../Colors/getColor.js";
-import { useLanguage } from "../../../i18n/language";
-import { nutrientLabel } from "../Nutrients/nutrientLabels.js";
+import useNutritionView from "../useNutritionView";
+import NutritionFrame from "../NutritionFrame";
+import { CHART_FONT } from "../chartFont";
 
 ChartJS.register(
   CategoryScale,
@@ -40,7 +39,7 @@ const drawHorizontalLine = {
     ctx.beginPath();
     ctx.moveTo(xStart, yAxis.getPixelForValue(yValue));
     ctx.lineTo(xEnd, yAxis.getPixelForValue(yValue));
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.5;
     ctx.strokeStyle = "red";
     ctx.stroke();
     ctx.restore();
@@ -49,141 +48,83 @@ const drawHorizontalLine = {
 
 ChartJS.register(drawHorizontalLine);
 
-function BarChart({ showPerContainer }) {
+const axisMax = (values) =>
+  Math.max(120, Math.ceil((Math.max(...values) * 1.15) / 20) * 20);
+
+function BarChart({ showPerContainer, nutrients }) {
   const { productId } = useParams();
-  const {
-    wOneHundredGram,
-    wServing,
-    perServing,
-    wContainer,
-    perContainer,
-    packSize,
-    servingSize,
-    packUnit,
-    servingUnit,
-    energy,
-  } = NutrientsData(productId);
-  const { t } = useLanguage();
-  if (!energy) {
-    console.error("Energy data is null");
-    return <div>{t("chart.noEnergy")}</div>;
-  }
-  const perDisplay = showPerContainer ? perContainer : perServing;
-  const wDisplay = showPerContainer ? wContainer : wServing;
-  const textDisplay = showPerContainer ? "container" : "serving";
-  const sizeDisplay = showPerContainer ? packSize : servingSize;
-  const unitDisplay = showPerContainer ? packUnit : servingUnit;
+  const view = useNutritionView({ productId, nutrients, showPerContainer });
+  const { rows, t } = view;
 
   return (
-    <div style={{ width: "36rem", backgroundColor: "#FBF4EA" }}>
-      <h3 className="inf" style={{ textAlign: "center" }}>
-        {t("tl.each", {
-          what: t(`tl.${textDisplay}`),
-          size: sizeDisplay,
-          unit: unitDisplay === "grams" ? t("tl.grams") : unitDisplay,
-        })}
-      </h3>
-      {perDisplay &&
-      wOneHundredGram &&
-      wDisplay &&
-      sizeDisplay &&
-      unitDisplay ? (
+    <NutritionFrame view={view}>
+      <div className="ts-chart ts-chart--bar">
         <Bar
+          aria-label={rows.map((row) => row.description).join("; ")}
           data={{
-            labels: Object.keys(perDisplay).map((key) => nutrientLabel(key, t)),
-
+            labels: rows.map((row) => row.name),
             datasets: [
               {
-                data: Object.values(perDisplay),
-                backgroundColor: Object.keys(wOneHundredGram).map((label) =>
-                  getColor(
-                    label,
-                    wOneHundredGram[label],
-                    wServing[label],
-                    servingSize,
-                    servingUnit,
-                    packUnit
-                  )
-                ),
+                data: rows.map((row) => row.value),
+                backgroundColor: rows.map((row) => row.color),
+                borderRadius: 6,
+                maxBarThickness: 84,
               },
             ],
           }}
           options={{
+            maintainAspectRatio: false,
             plugins: {
               datalabels: {
-                formatter: function (value) {
-                  return `${value}%`;
-                },
-                font: {
-                  size: 20,
-                },
-                color: "black",
+                formatter: (value, context) => rows[context.dataIndex]?.percent,
+                font: { ...CHART_FONT, size: 15, weight: 600 },
+                color: "#1c1a16",
                 anchor: "end",
                 align: "end",
+                offset: 0,
               },
               tooltip: {
-                bodyFont: {
-                  size: 20,
-                },
+                bodyFont: { ...CHART_FONT, size: 15 },
+                titleFont: { ...CHART_FONT, size: 14 },
                 callbacks: {
-                  label: function (context) {
-                    const columnName = Object.keys(perDisplay)[context.dataIndex];
-                    const wValue = wDisplay[columnName];
-
-                    return `${wValue}g`;
-                  },
+                  label: (context) => rows[context.dataIndex]?.amount,
                 },
               },
-              legend: {
-                display: false,
-              },
+              legend: { display: false },
             },
             scales: {
               x: {
-                stacked: true,
+                grid: { display: false },
                 ticks: {
-                  font: {
-                    size: 20,
-                  },
-                  color: "black",
+                  font: (context) => ({
+                    ...CHART_FONT,
+                    size: context.chart.width < 400 ? 11 : 14,
+                  }),
+                  color: "#1c1a16",
+                  maxRotation: 0,
+                  autoSkip: false,
                 },
               },
               y: {
-                stacked: true,
-                max: 120,
+                beginAtZero: true,
+                max: axisMax(rows.map((row) => row.value)),
+                grid: { color: "#e6d3b3" },
                 ticks: {
-                  font: {
-                    size: 20,
-                  },
-                  color: "black",
+                  font: { ...CHART_FONT, size: 13 },
+                  color: "#3f3a32",
                 },
-                position: "top",
                 title: {
                   display: true,
                   text: t("chart.riAxis"),
-                  font: {
-                    size: 16,
-                    color: "black",
-                  },
+                  font: { ...CHART_FONT, size: 13 },
+                  color: "#3f3a32",
                 },
               },
             },
           }}
         />
-      ) : (
-        <span>{t("chart.noData")}</span>
-      )}
-      <h3 className="inf" style={{ textAlign: "center", fontWeight: "bold" }}>
-        {t("tl.ofRI")}
-      </h3>
-      <h3 className="inf" style={{ marginLeft: "1rem" }}>
-        {t("tl.typical", {
-          unit: unitDisplay === "ml" ? "ml" : "g",
-          kj: energy.Energy,
-          kcal: energy.Calories,
-        })}
-      </h3>
-    </div>
+      </div>
+    </NutritionFrame>
   );
 }
 

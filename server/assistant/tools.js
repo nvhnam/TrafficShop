@@ -18,6 +18,18 @@ export function makeTools(turn) {
   const searchWords = ["Words that must appear in the product name or brand.", searchHint].filter(Boolean).join(" ");
   const remember = (facts) => turn.collected.products.set(facts.id, facts);
   const step = (name, input) => turn.collected.steps.push({ tool: name, input });
+  const describeList = (list) => `"${list.text}" (${list.total} products)`;
+  const listNote = (before, found) => {
+    if (!before) return null;
+    if (!found.total) {
+      return `The shop page still shows your earlier list ${describeList(before)}. Describe that list only, and say that this search found nothing.`;
+    }
+    if (JSON.stringify(before.query) === JSON.stringify(found.query)) return null;
+    return (
+      `The shop page now shows only this list, ${describeList(found)}. It replaced your earlier list ${describeList(before)}, which the shopper can no longer see. ` +
+      "If the earlier list answers the request better, call find_products with its query again. Your reply must describe only the list of your last search."
+    );
+  };
 
   return {
     get_product_facts: tool({
@@ -57,6 +69,8 @@ export function makeTools(turn) {
         const found = findProducts(turn.ruleBase, turn.catalogue, input, turn.lang);
         if (!found.ok) return { error: found.problems.join("; "), foodGroups: found.foodGroups };
         found.top.forEach(remember);
+        const before = turn.collected.actions.at(-1) ?? null;
+        const note = listNote(before, found);
         turn.collected.found = found;
         if (found.total) {
           turn.collected.actions.push({
@@ -73,6 +87,7 @@ export function makeTools(turn) {
           searched: found.searched,
           query: found.text,
           shownOnTheShopList: found.total > 0,
+          ...(note ? { listNote: note } : {}),
           message: found.message,
           firstProducts: found.top.map((f) => ({
             productId: f.id,

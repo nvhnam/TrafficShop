@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from "react";
+import ToastHost from "./Components/Common/Toast";
+import HeaderSub from "./Components/Home/HeaderSub";
+import Footer from "./Components/Home/Footer";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   useLocation,
+  useNavigationType,
 } from "react-router-dom";
 import Home from "./Components/Home/Home";
 import Product from "./Components/Product/Product";
@@ -39,7 +43,19 @@ function App() {
     <ScrollToTop />
     <Routes>
       <Route path="/" exact element={<Home />} />
-      <Route path="/about" exact element={<About />} />
+      <Route
+        path="/about"
+        exact
+        element={
+          <>
+            <HeaderSub />
+            <main id="main" className="ts-main">
+              <About />
+            </main>
+            <Footer />
+          </>
+        }
+      />
       <Route path="/about-us-more" exact element={<AboutMore />} />
       <Route path="/cart" element={<Cart isChecked={isChecked} />} />
 
@@ -58,14 +74,17 @@ function App() {
 
       <Route path="/mng-page" element={<ManagePage />} />
     </Routes>
+    <ToastHost />
     </>
   );
 }
 
 function ScrollToTop() {
   const { pathname } = useLocation();
+  const type = useNavigationType();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (type !== "POP") window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   return null;
 }

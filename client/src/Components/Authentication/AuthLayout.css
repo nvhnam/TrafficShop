@@ -1,0 +1,76 @@
+.ts-auth {
+  display: grid;
+  place-items: start center;
+  padding: clamp(24px, 6vw, 64px) 16px 0;
+}
+
+.ts-auth > .ts-card {
+  width: 100%;
+  max-width: 440px;
+}
+
+.ts-auth h1 {
+  font-size: 1.7rem;
+}
+
+.ts-auth h1 + p {
+  margin: 6px 0 24px;
+  color: var(--ts-muted);
+}
+
+.ts-auth form {
+  display: grid;
+  gap: 18px;
+}
+
+.ts-auth .ts-btn {
+  width: 100%;
+}
+
+.ts-auth-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0;
+  color: var(--ts-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ts-auth-or::before,
+.ts-auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ts-line);
+}
+
+.ts-auth-switch {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.ts-auth-message {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: var(--ts-radius);
+  background: var(--ts-danger-soft);
+  color: var(--ts-danger);
+  font-size: 0.95rem;
+  white-space: pre-line;
+}
+
+.ts-auth-message i {
+  margin-top: 4px;
+}
+
+.ts-auth-message--success {
+  background: var(--ts-primary-soft);
+  color: var(--ts-primary-dark);
+}
+
+.ts-auth .MuiOutlinedInput-root {
+  background: var(--ts-field);
+}

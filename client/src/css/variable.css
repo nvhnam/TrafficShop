@@ -1,22 +1,41 @@
 :root {
-    /* COLOR */
-    --color-primary-1-green-1st: #B3CC57;
-    --color-primary-1-green-2nd: #7D9F00;
-    --color-primary-1-green-3rd: #D2E296;
-    --color-secondary-1-orange-1st: #D89834;
-    --color-acent-1-begie-1st: #FBF4EA;
-    --color-acent-1-begie-2nd: #FDEED8;
-    --color-grey-1-1st: #857D72;
-    --color-grey-1-2nd: #72706C;
-    --color-grey-1-3rd: #CDCDCD;
-    --color-black-1-1st: #000000;
-    --color-black-1-2nd: #494949;
-    --color-NutriColor-Green: #89C22E;
-    --color-NutriColor-Yellow: #FECB02;
-    --color-NutriColor-Red: #E63E11;
+  --ts-bg: #fbf4ea;
+  --ts-surface: #fdeed8;
+  --ts-surface-2: #f8e2bf;
+  --ts-ink: #1c1a16;
+  --ts-body: #3f3a32;
+  --ts-muted: #655d50;
+  --ts-line: #ecd9b8;
+  --ts-line-strong: #9a8866;
+  --ts-primary: #4b5f00;
+  --ts-primary-dark: #3a4a00;
+  --ts-primary-soft: #e9f0c9;
+  --ts-field: #ffffff;
+  --ts-action: #d89834;
+  --ts-action-dark: #c98722;
+  --ts-on-action: #1c1a16;
+  --ts-leaf: #b3cc57;
+  --ts-leaf-dark: #7d9f00;
+  --ts-leaf-soft: #d2e296;
 
-    /* EFFECT */
-    --effect-textEffect-shadow: 0px 4px 10px rgba(0, 0, 0, 0.80);
-    --effect-imgEffect-shadow: 2px 3px 9px rgba(0, 0, 0, 0.50);
-    --effect-cardProduct-shadow: 1px 1px 6px rgba(0, 0, 0, 0.25);
+  --ts-danger: #b3261e;
+  --ts-danger-soft: #fbeae8;
+  --ts-note: #7a4d00;
+  --ts-note-soft: #fff3d6;
+
+  --ts-light-green: #89c22e;
+  --ts-light-amber: #fecb02;
+  --ts-light-red: #f15829;
+  --ts-light-none: #bdbdbd;
+
+  --ts-radius-sm: 8px;
+  --ts-radius: 12px;
+  --ts-radius-lg: 18px;
+  --ts-shadow-sm: 0 1px 2px rgba(84, 58, 12, 0.06);
+  --ts-shadow: 0 6px 20px rgba(84, 58, 12, 0.08);
+  --ts-shadow-lg: 0 16px 44px rgba(84, 58, 12, 0.18);
+
+  --ts-header-h: 64px;
+  --ts-font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
 }

@@ -33,8 +33,8 @@ export default function CartCheck() {
   if (!summary || !summary.units) return null;
 
   return (
-    <div className="ta-cart-check">
-      <h3>{t("cc.title")}</h3>
+    <section className="ts-card ta-cart-check">
+      <h2>{t("cc.title")}</h2>
       <p>
         {t("cc.energy")} <b>{formatWhole(summary.energyOfPacksKcal, lang)} kcal</b>
         {summary.dailyTarget
@@ -61,9 +61,9 @@ export default function CartCheck() {
       {summary.energyMissingFor.length > 0 && (
         <p>{t("cc.missing", { names: summary.energyMissingFor.join(", ") })}</p>
       )}
-      <button type="button" className="ta-button" onClick={() => askFromPage(t("cc.askQuestion"))}>
+      <button type="button" className="ts-btn" onClick={() => askFromPage(t("cc.askQuestion"))}>
         {t("cc.ask")}
       </button>
-    </div>
+    </section>
   );
 }

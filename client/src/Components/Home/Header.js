@@ -1,16 +1,15 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import "./Header.css";
 import myBrandIcon from "../../asset/spy_2062774.png";
-import Container from "react-bootstrap/Container";
-import Nav from "react-bootstrap/Nav";
-import Navbar from "react-bootstrap/Navbar";
-import { API_URL } from "../../utils/api";
-import { clearAssistantData } from "../Assistant/assistantApi";
+import { api, API_URL } from "../../utils/api";
+import {
+  CART_CHANGED_EVENT,
+  clearAssistantData,
+} from "../Assistant/assistantApi";
 import LanguageSwitch from "../../i18n/LanguageSwitch";
 import { useLanguage } from "../../i18n/language";
 import { useScroll } from "./ScrollContext";
-import { Link, useNavigate } from "react-router-dom";
-import { Button } from "@mui/material";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   getStoredUser,
   useStoredUser,
@@ -19,14 +18,38 @@ import {
   notifyAuthChanged,
 } from "../../utils/auth";
 
+const useCartCount = (userId, loggedIn) => {
+  const [count, setCount] = useState(0);
 
-// Landing variant uses plain href links (full reload); sub variant uses router links.
-const NavItem = ({ sub, to, ...rest }) =>
-  sub ? (
-    <Nav.Link as={Link} to={to} {...rest} />
-  ) : (
-    <Nav.Link href={to} {...rest} />
-  );
+  useEffect(() => {
+    if (!loggedIn || !userId) {
+      setCount(0);
+      return undefined;
+    }
+    let ignore = false;
+    const refresh = () =>
+      api
+        .get(`/cart/${userId}`)
+        .then((res) => {
+          if (ignore) return;
+          const items = res.data?.cartItem;
+          setCount(
+            Array.isArray(items)
+              ? items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+              : 0
+          );
+        })
+        .catch(() => {});
+    refresh();
+    window.addEventListener(CART_CHANGED_EVENT, refresh);
+    return () => {
+      ignore = true;
+      window.removeEventListener(CART_CHANGED_EVENT, refresh);
+    };
+  }, [userId, loggedIn]);
+
+  return count;
+};
 
 const Header = ({ variant = "landing" }) => {
   const sub = variant === "sub";
@@ -35,7 +58,12 @@ const Header = ({ variant = "landing" }) => {
   const loggedIn = !!storedUser && isTokenValid();
   const username = loggedIn ? String(storedUser.username ?? "") : "";
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { t } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const cartCount = useCartCount(storedUser?.user_id, loggedIn);
+
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
     const existing = getStoredUser();
@@ -76,95 +104,87 @@ const Header = ({ variant = "landing" }) => {
     localStorage.removeItem("userInfo");
     clearAssistantData();
     notifyAuthChanged();
+    setMenuOpen(false);
     navigate(sub ? "/product-list" : "/");
   };
 
   return (
-    <div className="header-container">
-      <Navbar
-        fixed="top"
-        className="header-navbar"
-        collapseOnSelect
-        expand="md"
-      >
-        <Container fluid="md">
-          <div className="header-brand">
-            <Navbar.Brand {...(sub ? { as: Link, to: "/" } : { href: "#home" })}>
-              <img
-                src={myBrandIcon}
-                className="brand-icon"
-                alt="Icon Visualization"
-              />
-              <h1 className="brand-title">
-                <span className="nutri">Traffic</span>
-                <span className="guide">Shop</span>
-              </h1>
-            </Navbar.Brand>
-          </div>
+    <header className="ts-header">
+      <a className="ts-skip" href="#main">
+        {t("common.skip")}
+      </a>
+      <div className="ts-container ts-header-row">
+        <Link to="/" className="ts-brand">
+          <img src={myBrandIcon} alt="" width="34" height="34" />
+          <span>
+            Traffic<b>Shop</b>
+          </span>
+        </Link>
 
-          <Navbar.Toggle className="menu-toggle">&#9776;</Navbar.Toggle>
-          <Navbar.Collapse id="responsive-navbar-nav">
-            <Nav className="me-auto">
-              {sub ? (
-                <Nav.Link as={Link} to="/about-us-more">
-                  {t("nav.about")}
-                </Nav.Link>
-              ) : (
-                <Nav.Link href="#about" onClick={scrollToAbout}>
-                  {t("nav.about")}
-                </Nav.Link>
-              )}
-              <NavItem sub={sub} to="/product-list">
-                {t("nav.products")}
-              </NavItem>
-            </Nav>
+        <nav
+          id="ts-menu"
+          className={`ts-nav ${menuOpen ? "is-open" : ""}`}
+          aria-label={t("nav.main")}
+        >
+          <NavLink to="/product-list">{t("nav.products")}</NavLink>
+          {sub ? (
+            <NavLink to="/about-us-more">{t("nav.about")}</NavLink>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                scrollToAbout();
+              }}
+            >
+              {t("nav.about")}
+            </button>
+          )}
+          <span className="ts-nav-account">
+            {loggedIn ? (
+              <>
+                <span className="ts-user" title={username}>
+                  <i className="fa-solid fa-circle-user" aria-hidden="true" />
+                  <span>{username}</span>
+                </span>
+                <button type="button" onClick={handleLogout}>
+                  {t("nav.logout")}
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login">{t("nav.login")}</NavLink>
+                <NavLink to="/signup" className="ts-nav-signup">
+                  {t("nav.signup")}
+                </NavLink>
+              </>
+            )}
+          </span>
+        </nav>
 
-            {/* The language switch comes first, before the cart or the log-in links. */}
-            <Nav className={`right-navbar ${loggedIn ? "w-auto mw-75" : ""}`}>
-              {loggedIn ? (
-                <div className="user-section">
-                  <LanguageSwitch />
-                  <NavItem
-                    sub={sub}
-                    to="/cart"
-                    className="cart-icon"
-                    title={t("nav.cart")}
-                    aria-label={t("nav.cart")}
-                  >
-                    <i className="fa-solid fa-cart-shopping"></i>
-                  </NavItem>
-                  <Nav.Link
-                    className="user-info"
-                    style={{ pointerEvents: "none" }}
-                  >
-                    <i
-                      className="fa-solid fa-user"
-                      style={{ marginRight: "8px" }}
-                    ></i>
-                    {username.length >= 10
-                      ? username.substr(0, 10) + "..."
-                      : username}
-                  </Nav.Link>
-                  <Button onClick={handleLogout} className="logout-btn">
-                    {t("nav.logout")}
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <LanguageSwitch />
-                  <NavItem sub={sub} to="/login">
-                    {t("nav.login")}
-                  </NavItem>
-                  <NavItem sub={sub} to="/signup">
-                    {t("nav.signup")}
-                  </NavItem>
-                </>
-              )}
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-    </div>
+        <div className="ts-header-tools">
+          <LanguageSwitch />
+          <NavLink to="/cart" className="ts-cart-link" title={t("nav.cart")}>
+            <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
+            <span className="ts-cart-text">{t("nav.cart")}</span>
+            {cartCount > 0 && <span className="ts-cart-count">{cartCount}</span>}
+          </NavLink>
+          <button
+            type="button"
+            className="ts-menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="ts-menu"
+            aria-label={t("nav.menu")}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <i
+              className={`fa-solid ${menuOpen ? "fa-xmark" : "fa-bars"}`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+      </div>
+    </header>
   );
 };
 

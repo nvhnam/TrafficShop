@@ -1,94 +1,140 @@
-.modal-content {
-  overflow: hidden;
-}
-.list-group {
-  max-height: 20rem;
-}
-
-.traf-lgt .list-group .item-color hr {
-  border: 1px solid black;
-}
-.traf-lgt .inf {
-  font-family: Arial, Helvetica, sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 20px;
-  color: black;
-}
-.traf-lgt .list-group .item-color h3 {
-  font-family: Arial, Helvetica, sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 20px;
-  color: black;
-  text-align: center;
-}
-.traf-lgt .list-group .item-color h2 {
-  font-family: Arial, Helvetica, sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-  font-size: 26px;
-  color: black;
-  text-align: center;
-}
-
 .traf-lgt {
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ts-radius);
+  color: #000;
+  list-style: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.nutrition-list {
-  justify-content: space-between;
+.traf-lgt li {
   display: flex;
-  position: relative;
-  background-color: var(--color-acent-1-begie-2nd) !important;
-  width: 100%;
-  overflow: hidden;
-}
-
-.nutrition-item {
-  font-family: "Montserrat", sans-serif !important;
-  border: none !important;
-  display: flex !important;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  justify-content: center;
-  position: relative !important;
-  padding: 6px 0 !important;
-  width: 24%;
-  border-radius: calc(10px + 0.3vw) !important;
+  padding: 14px 4px;
 }
 
-.traf-lgt .nutrition-name {
-  color: var(--color-black-1-1st);
-  font-size: calc(7px + 0.15vw);
-  font-weight: 400;
+.traf-lgt li + li {
+  border-left: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.traf-lgt-name {
+  display: flex;
+  flex: 1;
   align-items: center;
-  margin-bottom: 5px;
-}
-
-.traf-lgt .nutrition-amount {
-  color: var(--color-black-1-1st);
-  font-size: calc(7px + 0.4vw);
+  font-size: clamp(0.8rem, 3.3vw, 1rem);
   font-weight: 500;
-  align-items: center;
-  margin-bottom: 5px;
+  line-height: 1.2;
 }
 
-.traf-lgt .nutrition-percentage {
-  color: var(--color-black-1-1st);
-  background-color: var(--color-acent-1-begie-1st);
-  font-size: calc(7px + 0.2vw);
-  font-weight: 400;
-  padding: calc(2px + 0.1vw) 0rem;
-  border-radius: calc(10px + 0.5vw);
-  width: 80%;
-  align-items: center;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 0;
+.traf-lgt-amount {
+  margin: 10px 0;
+  font-size: clamp(1.05rem, 4.6vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.traf-lgt-percent {
+  width: 70%;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.55);
+  font-size: clamp(0.95rem, 4vw, 1.2rem);
+  line-height: 1.2;
+}
+
+.traf-lgt--compact {
+  gap: 4px;
+  max-width: none;
+  overflow: visible;
+  border-radius: 0;
+}
+
+.traf-lgt--compact li {
+  gap: 3px;
+  padding: 7px 3px 6px;
+  border-radius: 10px;
+}
+
+.traf-lgt--compact li + li {
+  border-left: none;
+}
+
+.traf-lgt--compact .traf-lgt-name {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.traf-lgt--compact .traf-lgt-amount {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.traf-lgt--compact .traf-lgt-percent {
+  width: calc(100% - 6px);
+  padding: 2px 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.traf-lgt-loading {
+  width: 100%;
+  height: 76px;
+}
+
+@container card (max-width: 235px) {
+  .traf-lgt--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .traf-lgt--compact li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 4px;
+    align-items: center;
+    padding: 6px 7px;
+    text-align: left;
+  }
+
+  .traf-lgt--compact .traf-lgt-name {
+    grid-column: 1 / -1;
+  }
+
+  .traf-lgt--compact .traf-lgt-amount {
+    font-size: 0.8125rem;
+  }
+
+  .traf-lgt--compact .traf-lgt-percent {
+    width: auto;
+    padding: 1px 5px;
+  }
+}
+
+@container card (max-width: 190px) {
+  .traf-lgt--compact li {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    padding: 6px 2px;
+    text-align: center;
+  }
+
+  .traf-lgt--compact .traf-lgt-name {
+    line-height: 1.15;
+  }
+
+  .traf-lgt--compact .traf-lgt-percent {
+    width: calc(100% - 10px);
+    padding: 1px 0;
+  }
 }

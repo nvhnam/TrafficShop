@@ -1,0 +1,40 @@
+.ts-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 36px;
+}
+
+.ts-pager button {
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid var(--ts-line);
+  border-radius: var(--ts-radius-sm);
+  background: var(--ts-surface);
+  color: var(--ts-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.ts-pager button:hover:not(:disabled) {
+  border-color: var(--ts-primary);
+}
+
+.ts-pager button[aria-current="page"] {
+  border-color: var(--ts-action);
+  background: var(--ts-action);
+  color: var(--ts-on-action);
+}
+
+.ts-pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ts-pager span {
+  min-width: 24px;
+  text-align: center;
+}

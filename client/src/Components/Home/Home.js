@@ -3,22 +3,18 @@ import Header from "./Header";
 import MainHome from "./MainHome";
 import About from "./About";
 import Footer from "./Footer";
-import "./Home.css";
 import { ScrollProvider } from "./ScrollContext";
 
 const Home = () => {
   return (
-    <div className="home">
-      <ScrollProvider>
-        <Header />
+    <ScrollProvider>
+      <Header />
+      <main id="main" className="ts-main">
         <MainHome />
-        <div id="about">
-          <About />
-        </div>
-
-        <Footer />
-      </ScrollProvider>
-    </div>
+        <About />
+      </main>
+      <Footer />
+    </ScrollProvider>
   );
 };
 

@@ -1,4 +1,3 @@
-import { Button } from "@mui/material";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -13,70 +12,93 @@ import TrafficLight from "../Visualization/Traffic Light System/TrafficLight";
 import AssistantPanel from "../Assistant/AssistantPanel";
 import CartCheck from "../Assistant/CartCheck";
 import { notifyCartChanged } from "../Assistant/assistantApi";
-import { useLanguage, formatPrice } from "../../i18n/language";
+import { showToast } from "../Common/Toast";
+import ProductImage from "../Product/ProductImage";
+import { useLanguage, formatPrice, formatWhole } from "../../i18n/language";
+import "./Cart.css";
 
+const Notice = ({ icon, title, text, to, action }) => (
+  <div className="ts-empty">
+    <i className={`fa-solid ${icon}`} aria-hidden="true" />
+    <h2>{title}</h2>
+    {text && <p>{text}</p>}
+    <Link to={to} className="ts-btn">
+      {action}
+    </Link>
+  </div>
+);
 
 const Cart = ({ isChecked }) => {
   const [cartItems, setCartItems] = useState([]);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [removing, setRemoving] = useState(null);
   const { lang, t } = useLanguage();
   const loggedInUser = useStoredUser();
   const loggedInUserId = loggedInUser?.user_id;
 
   useEffect(() => {
-    if (!loggedInUserId || !isTokenValid()) return;
+    if (!loggedInUserId || !isTokenValid()) {
+      setLoading(false);
+      return undefined;
+    }
     let ignore = false;
-    const fetchCartAndNutrition = async () => {
-      const userId = loggedInUserId;
-
-
-      try {
-        const response = await api.get(
-          `/cart-with-nutrients/${userId}`
-        );
-        // The response's totalNutrition is not used: CartCheck rates the
-        // whole cart with the label rules.
-        const { cartItem } = response.data;
+    setLoading(true);
+    setFailed(false);
+    api
+      .get(`/cart-with-nutrients/${loggedInUserId}`)
+      .then((response) => {
         if (ignore) return;
-        setCartItems(cartItem);
+        if (response.data?.status === "error") {
+          setFailed(true);
+          return;
+        }
+        setCartItems(response.data.cartItem ?? []);
         setSessionExpired(false);
-      } catch (err) {
+      })
+      .catch((err) => {
         if (ignore) return;
         const status = err.response?.status;
         if (status === 401 || status === 403) {
           setSessionExpired(true);
         } else {
           console.error("Error fetching cart: ", err);
+          setFailed(true);
         }
-      }
-    };
-    fetchCartAndNutrition();
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
     return () => {
       ignore = true;
     };
-  }, [loggedInUserId]);
+  }, [loggedInUserId, attempt]);
 
-
-  const handleRemove = (productId) => {
+  const handleRemove = async (productId) => {
     const user = getStoredUser();
     if (!user) return;
-    const userId = user.user_id;
-
-    api
-      .delete(`/cart/${userId}/${productId}`)
-      .then(() => {
-        setCartItems((prevItems) =>
-          prevItems.filter((item) => item.product_id !== productId)
-        );
-        notifyCartChanged();
-      })
-      .catch((err) => {
-        console.error("Error removing product: ", err);
-        const status = err.response?.status;
-        if (status === 401 || status === 403) {
-          setSessionExpired(true);
-        }
-      });
+    setRemoving(productId);
+    try {
+      const response = await api.delete(`/cart/${user.user_id}/${productId}`);
+      if (response.data?.status === "error") throw new Error("not removed");
+      setCartItems((items) =>
+        items.filter((item) => item.product_id !== productId)
+      );
+      notifyCartChanged();
+      showToast({ text: t("cart.removed") });
+    } catch (err) {
+      console.error("Error removing product: ", err);
+      const status = err.response?.status;
+      if (status === 401 || status === 403) {
+        setSessionExpired(true);
+      } else {
+        showToast({ text: t("cart.removeFailed"), type: "error" });
+      }
+    } finally {
+      setRemoving(null);
+    }
   };
 
   const totals = Object.values(
@@ -91,141 +113,169 @@ const Cart = ({ isChecked }) => {
       return sums;
     }, {})
   );
+  const units = cartItems.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 1),
+    0
+  );
+
+  const renderItem = (item) => {
+    const price = formatPrice(item.price, lang);
+    const quantity = Number(item.quantity) || 1;
+    const maker = [item.brand, item.origin].filter(Boolean).join(", ");
+    return (
+      <li key={item.product_id} className="ts-card">
+        <Link
+          to={`/product-detail/${item.product_id}`}
+          className="ts-cart-image"
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          <ProductImage src={item.img} />
+        </Link>
+        <div className="ts-cart-name">
+          <Link to={`/product-detail/${item.product_id}`}>
+            <h2>{item.product_name}</h2>
+          </Link>
+          {maker && <p>{maker}</p>}
+          <p>
+            {t("cart.quantity", { count: item.quantity })}
+            {price && ` × ${price}`}
+          </p>
+        </div>
+        <div className="ts-cart-side">
+          {price && (
+            <span className="ts-cart-line">
+              <span className="visually-hidden">{t("cart.lineTotal")}: </span>
+              {formatPrice(
+                {
+                  amount: Number(item.price.amount) * quantity,
+                  currency: item.price.currency,
+                },
+                lang
+              )}
+            </span>
+          )}
+          <button
+            type="button"
+            disabled={removing === item.product_id}
+            onClick={() => handleRemove(item.product_id)}
+            aria-label={t("cart.removeNamed", { name: item.product_name })}
+          >
+            <i className="fa-regular fa-trash-can" aria-hidden="true" />
+            {t("cart.remove")}
+          </button>
+        </div>
+        {isChecked && (
+          <div className="ts-cart-label">
+            <span>{t("cart.lightPack")}</span>
+            <TrafficLight
+              showPerContainer={true}
+              productId={item.product_id}
+              showText={false}
+              mainPage={true}
+            />
+          </div>
+        )}
+      </li>
+    );
+  };
+
+  const renderCart = () => {
+    if (sessionExpired) {
+      return (
+        <Notice
+          icon="fa-clock-rotate-left"
+          title={t("auth.sessionExpired")}
+          to="/login"
+          action={t("cart.login")}
+        />
+      );
+    }
+    if (!loggedInUser) {
+      return (
+        <Notice
+          icon="fa-basket-shopping"
+          title={t("cart.loginToView")}
+          to="/login"
+          action={t("cart.login")}
+        />
+      );
+    }
+    if (loading) {
+      return (
+        <div
+          className="ts-cart-items"
+          role="status"
+          aria-label={t("common.loading")}
+        >
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="ts-skeleton" style={{ height: 150 }} />
+          ))}
+        </div>
+      );
+    }
+    if (failed) {
+      return (
+        <div className="ts-empty">
+          <i className="fa-solid fa-plug-circle-xmark" aria-hidden="true" />
+          <h2>{t("common.loadError")}</h2>
+          <p>{t("common.loadErrorHelp")}</p>
+          <button
+            type="button"
+            className="ts-btn"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      );
+    }
+    if (cartItems.length === 0) {
+      return (
+        <Notice
+          icon="fa-basket-shopping"
+          title={t("cart.empty")}
+          text={t("cart.emptyHelp")}
+          to="/product-list"
+          action={t("cart.browse")}
+        />
+      );
+    }
+    return (
+      <div className="ts-cart-grid">
+        <ul className="ts-cart-items">{cartItems.map(renderItem)}</ul>
+        <aside className="ts-cart-summary">
+          <section className="ts-card">
+            <h2>{t("cart.summary")}</h2>
+            <dl>
+              <div>
+                <dt>{t("cart.items")}</dt>
+                <dd>{formatWhole(units, lang)}</dd>
+              </div>
+              {totals.map((total) => (
+                <div key={total.currency} className="ts-cart-total">
+                  <dt>{t("cart.totalPrice")}</dt>
+                  <dd>{formatPrice(total, lang)}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link to="/product-list" className="ts-btn ts-btn--ghost">
+              {t("cart.browse")}
+            </Link>
+          </section>
+          {isChecked && <CartCheck />}
+        </aside>
+      </div>
+    );
+  };
 
   return (
     <>
-      <div className="w-100 h-100 d-flex flex-column align-items-center gap-5 mb-3">
-        <HeaderSub />
-        <div
-          className="d-flex flex-column w-100 h-100 p-2 my-5"
-          style={{ maxWidth: "1200px", minHeight: "75vh" }}
-        >
-          <div className=" w-100 mt-5">
-            <h1 className="text-center mb-5" style={{ color: "#f55f8d" }}>
-              {t("cart.title")}
-            </h1>
-          </div>
-
-          <div className="d-flex w-100 h-100 flex-column gap-5">
-            {!loggedInUser ? (
-              <p className="w-100 h-100 mt-5 text-center ">
-                {t("cart.loginToView")}{" "}
-                <Link to="/login">{t("cart.login")}</Link>
-              </p>
-            ) : sessionExpired ? (
-              <p className="w-100 h-100 mt-5 text-center ">
-                {t("auth.sessionExpired")}{" "}
-                <Link to="/login">{t("cart.login")}</Link>
-              </p>
-            ) : cartItems.length > 0 ? (
-              cartItems.map((item) => (
-                <>
-                  <div
-                    className="d-flex align-items-center justify-content-center column-gap-4 mb-4 w-100 h-auto"
-                    key={item.product_id}
-                  >
-                    <div
-                      className="text-center"
-                      style={{
-                        width: "10rem",
-                        height: "10rem",
-                      }}
-                    >
-                      {item.img ? (
-                        <img
-                          style={{ objectFit: "fill" }}
-                          className="w-100 h-100 overflow-hidden rounded"
-                          src={item.img}
-                          alt={item.product_name}
-                        />
-                      ) : (
-                        <div className="w-100 h-100 d-flex align-items-center justify-content-center">
-                          <span>{t("list.noImage")}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="w-25 d-flex flex-column justify-content-center align-items-start">
-                      <h3 className="text-left fs-4 ">{item.product_name}</h3>
-                      <div className="d-flex flex-column justify-content-center h-auto mt-4">
-                        <p className="fs-6 my-n2">
-                          <span className="fw-bold">{t("pd.brand")} </span>
-                          {item.brand}
-                        </p>
-                        <p className="fs-6 mb-n2">
-                          <span className="fw-bold">{t("pd.origin")} </span>
-                          {item.origin}
-                        </p>
-                        <p className="fs-6 mb-n2">
-                          {t("cart.quantity", { count: item.quantity })}
-                        </p>
-                        {formatPrice(item.price, lang) && (
-                          <>
-                            <p className="fs-6 mb-n2">
-                              <span className="fw-bold">{t("price.label")}: </span>
-                              {formatPrice(item.price, lang)}
-                            </p>
-                            <p className="fs-6">
-                              <span className="fw-bold">{t("cart.lineTotal")}: </span>
-                              {formatPrice(
-                                {
-                                  amount:
-                                    Number(item.price.amount) *
-                                    (Number(item.quantity) || 1),
-                                  currency: item.price.currency,
-                                },
-                                lang
-                              )}
-                            </p>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="  d-flex justify-content-end w-auto">
-                      <Button
-                        onClick={() =>
-                          handleRemove(
-                            item.product_id,
-                            item.calories,
-                            item.quantity
-                          )
-                        }
-                      >
-                        {t("cart.remove")}
-                      </Button>
-                    </div>
-
-                    {isChecked && (
-                      <div className="w-auto">
-                        <TrafficLight
-                          showPerContainer={true}
-                          productId={item.product_id}
-                          showText={false}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </>
-              ))
-            ) : (
-              <p className="w-100 h-100 mt-5 text-center ">
-                {t("cart.empty")}
-              </p>
-            )}
-            {totals.length > 0 && (
-              <div className="text-center fw-bold fs-5">
-                {totals.map((total) => (
-                  <p key={total.currency} className="mb-1">
-                    {t("cart.totalPrice")}: {formatPrice(total, lang)}
-                  </p>
-                ))}
-              </div>
-            )}
-            {cartItems.length > 0 && isChecked && <CartCheck />}
-          </div>
-        </div>
-      </div>
+      <HeaderSub />
+      <main id="main" className="ts-main ts-container ts-cart">
+        <h1>{t("cart.title")}</h1>
+        {renderCart()}
+      </main>
       <AssistantPanel page={{ type: "cart" }} />
       <Footer />
     </>

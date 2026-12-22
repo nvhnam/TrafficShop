@@ -1,41 +1,50 @@
-.about-more-content{
-    padding: 6rem;
-    padding-top: 10rem;
-    overflow: hidden;
-    background-image: url(../../asset/bG-amd.png);
-    background-position: top;
-    background-size: 100%;
+.ts-about-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+  padding-top: clamp(28px, 5vw, 56px);
+}
 
+.ts-about-more h1 {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
 }
-.about-more-content strong{
-    font-size: 70px;
-    font-weight: 700;
-    color: #262626;
-    margin-bottom: 20px;
-    line-height: 1.0;
-    position: relative;
+
+.ts-about-more article p {
+  max-width: 68ch;
+  margin-top: 18px;
 }
-.about-more-content strong::before{
-    content: "";
-    position: absolute;
-    left: 32%;
-    top: 4.5rem;
-    width: 40rem;
-    height: 14px;
-    transform: skew(-12deg) translateX(-50%);
-    background: rgba(238,111,87,0.5);
-    z-index: -1;
+
+.ts-about-more article ul {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.about-more-detail {
-    padding: 4rem 10rem 0 10rem;
-    line-height: 3rem;
+
+.ts-about-more li {
+  display: flex;
+  gap: 12px;
 }
-.about-more-content p{
-    font-size: 17px;
+
+.ts-about-more li .ts-dot {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
 }
-.about-more-detail h1{
-    font-size: 22px;
-    color: #d47272;
-    text-decoration: underline;
-    text-decoration-color: #f53131;
+
+.ts-about-more li strong {
+  display: block;
+  color: var(--ts-ink);
+}
+
+.ts-about-more .ts-btn {
+  margin-top: 26px;
+}
+
+@media (max-width: 899.98px) {
+  .ts-about-more {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -1,7 +1,56 @@
-.custom-dropdown-item {
-    display: flex;
-    justify-content: space-between;
+.ts-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.rs-dropdown-menu-toggle-icon svg {
+.ts-groups button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ts-line);
+  border-radius: 999px;
+  background: var(--ts-surface);
+  color: var(--ts-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.ts-groups button i {
+  color: var(--ts-primary);
+}
+
+.ts-groups button:hover {
+  border-color: var(--ts-primary);
+}
+
+.ts-groups button[aria-pressed="true"] {
+  border-color: var(--ts-action);
+  background: var(--ts-action);
+  color: var(--ts-on-action);
+}
+
+.ts-groups button[aria-pressed="true"] i {
+  color: var(--ts-on-action);
+}
+
+@media (max-width: 991.98px) {
+  .ts-groups {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * clamp(16px, 3vw, 32px));
+    padding: 4px clamp(16px, 3vw, 32px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ts-groups::-webkit-scrollbar {
+    display: none;
+  }
 }

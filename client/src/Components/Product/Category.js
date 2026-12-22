@@ -1,71 +1,59 @@
 import React, { useState, useEffect } from "react";
 import { api } from "../../utils/api";
-import { Dropdown } from "rsuite";
 import { groupLabel, useLanguage } from "../../i18n/language";
+import "./Category.css";
+
+const ICONS = {
+  All: "fa-basket-shopping",
+  Beverages: "fa-mug-hot",
+  "Cereals and potatoes": "fa-wheat-awn",
+  "Composite foods": "fa-bowl-food",
+  "Fat and sauces": "fa-bottle-droplet",
+  "Fish Meat Eggs": "fa-fish",
+  "Fruits and vegetables": "fa-carrot",
+  "Milk and dairy products": "fa-cheese",
+  "Salty snacks": "fa-cookie-bite",
+  "Sugary snacks": "fa-candy-cane",
+};
 
 const Category = ({ onSelectCategory, selectedCategory }) => {
   const [categories, setCategories] = useState([]);
   const { lang, t } = useLanguage();
-
-  // The values stay the data's English names ("Category" before any choice,
-  // "All", or a food group); only the text on the screen is translated.
-  const shownName = (value) => {
-    if (value === "Category") return t("category.title");
-    if (value === "All") return t("category.all");
-    return groupLabel(value, lang);
-  };
+  const selected = selectedCategory === "Category" ? "All" : selectedCategory;
 
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await api.get("/categories"
-        );
-        const uniqueCategories = getUniqueCategories(response.data);
-        setCategories(uniqueCategories);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
+    let ignore = false;
+    api
+      .get("/categories")
+      .then((response) => {
+        if (ignore) return;
+        setCategories([
+          ...new Set(response.data.map((item) => item.level_0).filter(Boolean)),
+        ]);
+      })
+      .catch((error) => console.error("Error fetching categories:", error));
+    return () => {
+      ignore = true;
     };
-
-    fetchCategories();
   }, []);
 
-  const handleCategorySelect = (level0) => {
-    onSelectCategory(level0);
-  };
-
-  const getUniqueCategories = (data) => {
-    const uniqueCategorySet = new Set();
-    const uniqueCategories = data.filter((item) => {
-      if (!uniqueCategorySet.has(item.level_0)) {
-        uniqueCategorySet.add(item.level_0);
-        return true;
-      }
-      return false;
-    });
-
-    return [{ level_0: "All" }, ...uniqueCategories];
-  };
-
-  const renderLevel0Dropdowns = (categories) => {
-    if (!categories || categories.length === 0) {
-      return null;
-    }
-
-    return categories.map((category, index) => (
-      <Dropdown.Item
-        key={index}
-        onClick={() => handleCategorySelect(category.level_0)}
-      >
-        {shownName(category.level_0)}
-      </Dropdown.Item>
-    ));
-  };
-
   return (
-    <Dropdown title={shownName(selectedCategory)} trigger="hover">
-      {renderLevel0Dropdowns(categories)}
-    </Dropdown>
+    <div className="ts-groups" role="group" aria-label={t("list.categories")}>
+      {["All", ...categories].map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={value === selected}
+          onClick={() => onSelectCategory(value)}
+        >
+          <i
+            className={`fa-solid ${ICONS[value] ?? "fa-box-open"}`}
+            aria-hidden="true"
+          />
+          {value === "All" ? t("category.all") : groupLabel(value, lang)}
+        </button>
+      ))}
+    </div>
   );
 };
 

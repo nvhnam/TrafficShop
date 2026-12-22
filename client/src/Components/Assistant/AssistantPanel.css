@@ -1,310 +1,382 @@
-/* The shop assistant (AssistantPanel.js), the list banner (Product.js), the
-   question card (ProductDetail.js) and the cart check (CartCheck.js). */
-
 .ta-launcher {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   z-index: 1040;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  border: none;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 2px solid #fff;
   border-radius: 999px;
-  background: var(--color-primary-1-green-2nd, #7d9f00);
-  color: #fff;
+  background: var(--ts-leaf);
+  color: var(--ts-on-action);
+  font-size: 1rem;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--ts-shadow-lg);
   cursor: pointer;
+  transition: background-color 0.18s ease;
 }
 
 .ta-launcher:hover {
-  background: #6a8800;
+  background: #a3be42;
 }
 
 .ta-panel {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: 20px;
+  bottom: 20px;
   z-index: 1040;
-  width: min(420px, calc(100vw - 24px));
-  /* 120 px keeps the panel below the fixed navbar (Header.js). */
-  height: min(680px, calc(100vh - 120px));
   display: flex;
   flex-direction: column;
-  background: var(--color-acent-1-begie-1st, #fbf4ea);
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  width: min(420px, calc(100vw - 24px));
+  height: min(760px, calc(100vh - var(--ts-header-h) - 36px));
   overflow: hidden;
-  font-size: 15px;
+  border: 1px solid var(--ts-line);
+  border-radius: var(--ts-radius-lg);
+  background: var(--ts-bg);
+  color: var(--ts-body);
+  font-size: 0.95rem;
   text-align: left;
+  box-shadow: var(--ts-shadow-lg);
+  animation: ta-in 0.2s ease-out;
 }
 
-/* Wide screens: the page moves left of the open panel (AssistantPanel.js sets
-   body.ta-open), so the panel does not cover the products. Below 1400 px the
-   product page is too narrow for that, and the panel floats over the page. */
-@media (min-width: 1400px) {
-  body.ta-open {
-    padding-right: 444px;
+@keyframes ta-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
-/* Two product cards a row while the panel is docked (Product.js). Wider screens keep three. */
-@media (min-width: 1400px) and (max-width: 1799.98px) {
-  body.ta-open .ta-product-grid > .col-lg-4 {
-    flex: 0 0 auto;
-    width: 50%;
+@media (min-width: 1400px) {
+  body.ta-open {
+    padding-right: 420px;
+  }
+
+  .ta-panel {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 420px;
+    height: auto;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
   }
 }
 
 .ta-header {
-  background: var(--color-primary-1-green-1st, #b3cc57);
-  padding: 10px 14px;
+  padding: 14px 12px 12px 16px;
+  border-bottom: 1px solid var(--ts-line);
+  background: var(--ts-leaf);
 }
 
 .ta-title {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 8px;
+}
+
+.ta-title > div:first-child {
+  min-width: 0;
 }
 
 .ta-title strong {
   display: block;
-  font-size: 18px;
-  color: #1f2a00;
+  color: var(--ts-ink);
+  font-size: 1.1rem;
+  line-height: 1.3;
 }
 
 .ta-title small {
   display: block;
-  max-width: 290px;
-  color: #33400a;
-  white-space: nowrap;
   overflow: hidden;
+  color: #33400a;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ta-header-buttons {
+  display: flex;
+  flex: none;
+  gap: 4px;
 }
 
 .ta-header-buttons button {
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
   border: none;
-  padding: 2px 6px;
-  font-size: 18px;
-  color: #1f2a00;
+  border-radius: var(--ts-radius-sm);
+  background: transparent;
+  color: var(--ts-ink);
+  font-size: 1.1rem;
   cursor: pointer;
 }
 
-/* "Answering in English" with the flag of the shop's language. */
+.ta-header-buttons button:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.ta-header-buttons .ta-profile-button {
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ts-primary-dark);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .ta-lang {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  padding: 2px 9px 2px 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6);
-  font-size: 12px;
-  font-weight: 600;
-  color: #1f2a00;
+  gap: 7px;
+  margin-top: 6px;
+  color: var(--ts-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: help;
 }
 
 .ta-status {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: #1f2a00;
+  gap: 4px 16px;
+  margin-top: 8px;
+  color: var(--ts-ink);
+  font-size: 0.875rem;
 }
 
 .ta-link {
-  background: none;
-  border: none;
+  min-height: 32px;
   padding: 0;
-  color: #4b5f00;
+  border: none;
+  background: none;
+  color: var(--ts-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: underline;
-  font-size: 13px;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .ta-profile {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
-  padding: 10px 14px;
-  background: var(--color-acent-1-begie-2nd, #fdeed8);
-  border-bottom: 1px solid #e6d3b3;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--ts-line);
+  background: var(--ts-surface);
 }
 
 .ta-profile label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-  color: #494949;
+  gap: 4px;
+  color: var(--ts-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .ta-profile input,
 .ta-profile select {
-  padding: 4px 6px;
-  border: 1px solid var(--color-primary-1-green-2nd, #7d9f00);
-  border-radius: 6px;
-  background: #fff;
-  font-size: 14px;
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--ts-line-strong);
+  border-radius: var(--ts-radius-sm);
+  background: var(--ts-field);
+  color: var(--ts-ink);
+  font-size: 1rem;
+  font-weight: 400;
 }
 
 .ta-profile-actions {
-  grid-column: 1 / -1;
   display: flex;
-  justify-content: space-between;
+  grid-column: 1 / -1;
   align-items: center;
-  font-size: 12px;
-  color: #72706c;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ts-muted);
+  font-size: 0.8125rem;
 }
 
-.ta-button {
-  border: none;
-  border-radius: 6px;
-  padding: 6px 14px;
-  background: var(--color-secondary-1-orange-1st, #d89834);
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
+.ta-status .ta-link {
+  color: #2e3a00;
 }
 
 .ta-targets {
-  padding: 6px 14px;
-  font-size: 12px;
-  background: var(--color-acent-1-begie-2nd, #fdeed8);
-  border-bottom: 1px solid #e6d3b3;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ts-line);
+  background: var(--ts-surface);
+  font-size: 0.8125rem;
 }
 
 .ta-targets summary {
-  color: #4b5f00;
+  color: var(--ts-primary);
+  font-weight: 600;
+  line-height: 28px;
   cursor: pointer;
 }
 
 .ta-targets ul {
-  margin: 6px 0 2px;
+  margin: 4px 0 6px;
   padding-left: 18px;
 }
 
+.ta-targets li + li {
+  margin-top: 4px;
+}
+
 .ta-messages {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ta-msg {
-  max-width: 88%;
-  padding: 8px 12px;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  line-height: 1.4;
+  max-width: 90%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  line-height: 1.5;
 }
 
 .ta-user {
   align-self: flex-end;
-  background: var(--color-primary-1-green-3rd, #d2e296);
+  border-bottom-right-radius: 4px;
+  background: var(--ts-leaf-soft);
+  color: var(--ts-on-action);
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .ta-assistant {
   align-self: flex-start;
-  background: #fff;
+  border: 1px solid var(--ts-line);
+  border-bottom-left-radius: 4px;
+  background: var(--ts-field);
+  color: var(--ts-ink);
 }
 
 .ta-text {
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .ta-note {
-  margin: 0 0 6px;
-  padding: 4px 6px;
-  border-radius: 6px;
-  background: #fff3d6;
-  font-size: 12px;
-  color: #8a5a00;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: var(--ts-radius-sm);
+  background: var(--ts-note-soft);
+  color: var(--ts-note);
+  font-size: 0.8125rem;
 }
 
 .ta-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: #eef5d6;
-  font-size: 13px;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--ts-radius-sm);
+  background: var(--ts-primary-soft);
+  font-size: 0.875rem;
 }
 
-.ta-list button,
-.ta-list-banner button {
+.ta-list i {
+  color: var(--ts-primary);
+}
+
+.ta-list button {
+  min-height: 40px;
   margin-left: auto;
+  padding: 0 14px;
   border: none;
-  border-radius: 6px;
-  padding: 3px 10px;
-  background: var(--color-secondary-1-orange-1st, #d89834);
-  color: #fff;
-  font-size: 12px;
+  border-radius: var(--ts-radius-sm);
+  background: var(--ts-action);
+  color: var(--ts-on-action);
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .ta-meta {
-  margin-top: 6px;
-  font-size: 12px;
-  color: #72706c;
+  margin-top: 8px;
+  color: var(--ts-muted);
+  font-size: 0.8125rem;
 }
 
 .ta-meta summary {
+  line-height: 26px;
   cursor: pointer;
 }
 
 .ta-meta .fa-circle-check {
-  color: var(--color-primary-1-green-2nd, #7d9f00);
+  color: var(--ts-primary);
 }
 
 .ta-meta ul {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   padding-left: 18px;
 }
 
 .ta-typing {
-  color: #72706c;
-  font-style: italic;
+  color: var(--ts-muted);
 }
 
 .ta-welcome {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fff;
-  font-size: 14px;
-  color: #494949;
+  padding: 14px;
+  border: 1px solid var(--ts-line);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  background: var(--ts-field);
 }
 
 .ta-chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px 12px 0;
+  flex: none;
+  gap: 8px;
+  padding: 10px 16px 0;
+  overflow-x: auto;
+  border-top: 1px solid var(--ts-line);
+  background: var(--ts-bg);
+  scrollbar-width: none;
 }
 
-.ta-chips button,
-.ta-ask-card button {
-  border: 1px solid var(--color-primary-1-green-2nd, #7d9f00);
+.ta-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ta-chips button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ts-line-strong);
   border-radius: 999px;
-  padding: 3px 10px;
-  background: #fff;
-  color: #3d4d00;
-  font-size: 12px;
+  background: var(--ts-field);
+  color: var(--ts-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
+}
+
+.ta-chips button:hover:not(:disabled) {
+  border-color: var(--ts-primary);
+  background: var(--ts-primary-soft);
 }
 
 .ta-chips button:disabled {
@@ -314,141 +386,127 @@
 
 .ta-input {
   display: flex;
-  gap: 6px;
-  padding: 8px 12px;
+  flex: none;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  background: var(--ts-bg);
 }
 
 .ta-input input {
   flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--color-primary-1-green-2nd, #7d9f00);
-  border-radius: 8px;
-  background: #fff;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--ts-line-strong);
+  border-radius: var(--ts-radius);
+  background: var(--ts-field);
+  color: var(--ts-ink);
+  font-size: 1rem;
+}
+
+.ta-input input::placeholder {
+  color: var(--ts-muted);
+  font-size: 0.875rem;
+  opacity: 1;
+}
+
+.ta-input input:focus {
+  border-color: var(--ts-primary);
+  outline: 3px solid var(--ts-primary-soft);
 }
 
 .ta-input button {
+  flex: none;
+  width: 48px;
   border: none;
-  border-radius: 8px;
-  padding: 0 14px;
-  background: var(--color-secondary-1-orange-1st, #d89834);
-  color: #fff;
+  border-radius: var(--ts-radius);
+  background: var(--ts-action);
+  color: var(--ts-on-action);
+  cursor: pointer;
 }
 
 .ta-input button:disabled {
-  opacity: 0.6;
+  background: var(--ts-line);
+  color: var(--ts-muted);
+  cursor: default;
 }
 
 .ta-footer {
   display: flex;
+  flex: none;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px 8px;
-  font-size: 11px;
-  color: #72706c;
+  gap: 12px;
+  padding: 0 16px calc(8px + env(safe-area-inset-bottom));
+  background: var(--ts-bg);
+  color: var(--ts-muted);
+  font-size: 0.75rem;
 }
 
 .ta-footer .ta-link {
   flex: none;
+  font-size: 0.8125rem;
   white-space: nowrap;
 }
 
-/* Product.js: the banner above the list when the assistant has filtered it. */
-.ta-list-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #eef5d6;
-  border: 1px solid var(--color-primary-1-green-1st, #b3cc57);
-  font-size: 14px;
-  text-align: left;
+@media (max-width: 599.98px) {
+  .ta-launcher {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    padding: 0 18px;
+    font-size: 0.95rem;
+  }
+
+  .ta-panel {
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+
+  body.ta-open {
+    overflow: hidden;
+  }
 }
 
-/* ProductDetail.js: questions about the product. */
-.ta-ask-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  text-align: left;
-}
-
-.ta-ask-card p {
-  margin: 0;
-}
-
-/* The product row is 480 px high (ProductDetail.js). The card keeps inside
-   it and scrolls only on a very narrow column. */
-.pd_item.ta-ask-card {
-  height: auto;
-  max-height: 100%;
-  overflow-y: auto;
-  padding: 24px 20px;
-}
-
-.pd_item.ta-ask-card h3 {
-  font-size: 1.25rem;
-}
-
-.ta-ask-card button {
-  align-self: stretch;
-  border-radius: 10px;
-  text-align: left;
-  font-size: 13px;
-  padding: 6px 10px;
-}
-
-/* CartCheck.js */
 .ta-cart-check {
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: var(--color-acent-1-begie-2nd, #fdeed8);
-  box-shadow: var(--effect-cardProduct-shadow, 1px 1px 6px rgba(0, 0, 0, 0.25));
-  text-align: left;
+  font-size: 0.95rem;
 }
 
-.ta-cart-check h3 {
-  font-size: 1.3rem;
-  margin-bottom: 10px;
+.ta-cart-check h2 {
+  margin-bottom: 12px;
 }
 
 .ta-cart-check p {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 .ta-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+  margin: 8px 0 16px;
 }
 
 .ta-pill {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-grey-1-3rd, #cdcdcd);
-  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: var(--ts-radius-sm);
+  background: var(--ts-light-none);
+  color: #000;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .ta-pill.green {
-  background: #89c22e;
+  background: var(--ts-light-green);
 }
 
 .ta-pill.amber {
-  background: #fecb02;
+  background: var(--ts-light-amber);
 }
 
 .ta-pill.red {
-  background: #f15829;
-  color: #fff;
-}
-
-.ta-cart-check .ta-button {
-  margin-top: 6px;
+  background: var(--ts-light-red);
 }

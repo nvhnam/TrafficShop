@@ -1,40 +1,38 @@
 import "./AboutMore.css";
+import { Link } from "react-router-dom";
 import HeaderSub from "./HeaderSub";
+import Footer from "./Footer";
+import LabelRules from "./LabelRules";
 import { useLanguage } from "../../i18n/language";
 
 const TERMS = ["more.calories", "more.fats", "more.saturates", "more.sugar", "more.salt"];
 
+const COLOURS = [
+  { key: "green", level: "low" },
+  { key: "amber", level: "medium" },
+  { key: "red", level: "high" },
+];
+
 const AboutMore = () => {
   const { t } = useLanguage();
   return (
-    <div className="about-more">
+    <>
       <HeaderSub />
-      <div className="about-more-content">
-        <strong className="animate__animated animate__fadeInDown animate__delay-1s">
-          {t("more.kicker")}
-        </strong>
-        <div
-          className="about-more-content"
-          style={{ lineHeight: "1.8", textAlign: "justify" }}
-        >
-          <h2 className="mb-3" style={{ color: "#D89834" }}>
-            {t("more.welcome")}
-          </h2>
+      <main id="main" className="ts-main ts-container ts-about-more">
+        <article>
+          <h1>{t("more.welcome")}</h1>
           <p>{t("more.p1")}</p>
           <p>{t("more.p2")}</p>
-          <ul style={{ marginLeft: "20px", marginBottom: "1rem" }}>
-            <li>
-              <span style={{ color: "#198754" }}>{t("more.green")}</span> -{" "}
-              {t("more.greenText")}
-            </li>
-            <li>
-              <span style={{ color: "#ffc107" }}>{t("more.amber")}</span> -{" "}
-              {t("more.amberText")}
-            </li>
-            <li>
-              <span style={{ color: "#dc3545" }}>{t("more.red")}</span> -{" "}
-              {t("more.redText")}
-            </li>
+          <ul>
+            {COLOURS.map(({ key, level }) => (
+              <li key={key}>
+                <span className={`ts-dot ts-dot--${level}`} aria-hidden="true" />
+                <span>
+                  <strong>{t(`more.${key}`)}</strong>
+                  {t(`more.${key}Text`)}
+                </span>
+              </li>
+            ))}
           </ul>
           <p>
             {t("more.p3a")}{" "}
@@ -46,15 +44,15 @@ const AboutMore = () => {
             ))}
             {t("more.p3b")}
           </p>
-          <p
-            className="mt-4"
-            style={{ fontStyle: "italic", fontSize: "1.1rem" }}
-          >
-            {t("more.p4")}
-          </p>
-        </div>
-      </div>
-    </div>
+          <p>{t("more.p4")}</p>
+          <Link to="/product-list" className="ts-btn ts-btn--lg">
+            {t("home.cta")}
+          </Link>
+        </article>
+        <LabelRules />
+      </main>
+      <Footer />
+    </>
   );
 };
 export default AboutMore;

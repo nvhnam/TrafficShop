@@ -1,66 +1,69 @@
-/* The language switch of the top bar (the flags: Flag.css). */
-.lang-switch .dropdown-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.lang-switch-current {
+.lang-switch .lang-switch-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ts-line);
+  border-radius: var(--ts-radius);
+  background: var(--ts-surface);
+  color: var(--ts-ink);
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.lang-switch .lang-switch-toggle:hover {
+  background: var(--ts-surface-2);
+}
+
+.lang-switch-toggle .fa-chevron-down {
+  color: var(--ts-muted);
+  font-size: 0.7rem;
 }
 
 .lang-switch .dropdown-menu {
-  min-width: 11rem;
-  padding: 0.35rem;
-  border: 1px solid #ecdcc4;
-  border-radius: 10px;
-  background: #fffaf2;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  min-width: 12rem;
+  padding: 6px;
+  border: 1px solid var(--ts-line);
+  border-radius: var(--ts-radius);
+  background: var(--ts-surface);
+  box-shadow: var(--ts-shadow);
 }
 
-.right-navbar .lang-switch .lang-switch-item {
+.lang-switch .lang-switch-item {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.45rem 0.65rem;
-  border-radius: 7px;
-  color: #1f1f1f;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--ts-radius-sm);
+  color: var(--ts-ink);
   font-weight: 500;
-  text-decoration: none;
 }
 
-.right-navbar .lang-switch .lang-switch-item:hover,
-.right-navbar .lang-switch .lang-switch-item:focus {
-  background: #fbeedb;
-  color: #1f1f1f;
-  text-decoration: none;
+.lang-switch .lang-switch-item:hover,
+.lang-switch .lang-switch-item:focus {
+  background: var(--ts-surface-2);
 }
 
-.right-navbar .lang-switch .lang-switch-item.active,
-.right-navbar .lang-switch .lang-switch-item:active {
-  background: #f6dfbd;
-  color: #1f1f1f;
+.lang-switch .lang-switch-item.active,
+.lang-switch .lang-switch-item:active {
+  background: var(--ts-primary-soft);
+  color: var(--ts-ink);
 }
 
 .lang-switch-item .fa-check {
   margin-left: auto;
-  color: #d89834;
+  color: var(--ts-primary);
 }
 
-/* In the folded menu (phones), the list opens in place, under the switch. */
-@media (max-width: 767.98px) {
-  .lang-switch .dropdown-toggle {
-    justify-content: center;
+@media (max-width: 419.98px) {
+  .lang-switch .lang-switch-toggle {
+    padding: 0 10px;
   }
 
-  .navbar .lang-switch .dropdown-menu {
-    position: static;
-    width: max-content;
-    margin: 0.25rem auto 0.5rem;
+  .lang-switch-toggle .fa-chevron-down {
+    display: none;
   }
 }

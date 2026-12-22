@@ -1,514 +1,404 @@
-/* eslint-disable no-mixed-operators */
-/* eslint-disable no-restricted-globals */
-/* eslint-disable no-global-assign */
-import { Button } from "@mui/material";
-import { api, API_URL } from "../../utils/api";
-import { MDBInput } from "mdb-react-ui-kit";
-import { useEffect, useRef, useState } from "react";
-import { Card } from "react-bootstrap";
-import Col from "react-bootstrap/Col";
-import Pagination from "react-bootstrap/Pagination";
-import Row from "react-bootstrap/Row";
-import { Link } from "react-router-dom";
-import "rsuite/dist/rsuite.min.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import Offcanvas from "react-bootstrap/Offcanvas";
+import { api } from "../../utils/api";
 import Footer from "../Home/Footer";
 import HeaderSub from "../Home/HeaderSub";
-import TrafficLight from "../Visualization/Traffic Light System/TrafficLight.js";
-import Category from "./Category";
-import "./Product.css";
-import LoadingIndicator from "../Loading/LoadingIndicator";
-import { getStoredUser } from "../../utils/auth";
 import AssistantPanel from "../Assistant/AssistantPanel";
 import {
   ASSISTANT_LIST_EVENT,
   clearList,
   loadList,
-  notifyCartChanged,
 } from "../Assistant/assistantApi";
-import { useLanguage, formatPrice } from "../../i18n/language";
+import { formatWhole, useLanguage } from "../../i18n/language";
+import Category from "./Category";
+import ColourFilter, { LEVELS, NUTRIENT_FILTERS } from "./ColourFilter";
+import Pager from "./Pager";
+import ProductCard, { ProductCardSkeleton } from "./ProductCard";
+import "./Product.css";
+
+const FOOD_PER_PAGE = 18;
+const SEARCH_LIMIT = 10000;
+const SEARCH_DELAY_MS = 300;
 
 const Product = ({ isChecked, isToggle }) => {
   const { lang, t } = useLanguage();
-  const [product, setProduct] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(null);
-  const [foodPerPage] = useState(18);
-  const [loading, setLoading] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Category");
-
-  const [fatFilter, setFatFilter] = useState("all");
-  const [saturatesFilter, setSaturatesFilter] = useState("all");
-  const [sugarsFilter, setSugarsFilter] = useState("all");
-  const [saltFilter, setSaltFilter] = useState("all");
+  const [params, setParams] = useSearchParams();
+  const [products, setProducts] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [showFilters, setShowFilters] = useState(false);
   // A list that the shop assistant put on the page (AssistantPanel.js).
   const [assistantList, setAssistantList] = useState(loadList);
-  const [errorMessage, setErrorMessage] = useState("");
+
+  const query = params.get("q") ?? "";
+  const [searchText, setSearchText] = useState(query);
+  const sentQuery = useRef(query);
+  const selectedCategory = params.get("category") || "Category";
+  const currentPage = Math.max(1, parseInt(params.get("page"), 10) || 1);
+  const levelOf = (name) =>
+    isChecked && LEVELS.includes(params.get(name)) ? params.get(name) : "all";
+  const fat = levelOf("fat");
+  const saturates = levelOf("saturates");
+  const sugars = levelOf("sugars");
+  const salt = levelOf("salt");
+  const filters = { fat, saturates, sugars, salt };
+  const activeFilters = NUTRIENT_FILTERS.filter(
+    ({ name }) => filters[name] !== "all"
+  );
+
+  const update = useCallback(
+    (changes) =>
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete("page");
+          Object.entries(changes).forEach(([key, value]) => {
+            if (value) next.set(key, value);
+            else next.delete(key);
+          });
+          return next;
+        },
+        { replace: true }
+      ),
+    [setParams]
+  );
 
   useEffect(() => {
     const onList = (event) => {
       setAssistantList(event.detail ?? null);
-      setCurrentPage(1);
+      if (event.detail) {
+        setSearchText("");
+        update({ q: null });
+      }
     };
     window.addEventListener(ASSISTANT_LIST_EVENT, onList);
     return () => window.removeEventListener(ASSISTANT_LIST_EVENT, onList);
-  }, []);
+  }, [update]);
 
-  const dropAssistantList = () => {
-    if (assistantList) clearList();
-  };
-
-  const [loggedIn, setLoggedIn] = useState(false);
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const token = localStorage.getItem("token");
-    if (storedUser || token) {
-      setLoggedIn(true);
-    } else {
-      setLoggedIn(false);
-    }
-  }, []);
+    if (query === sentQuery.current) return;
+    sentQuery.current = query;
+    setSearchText(query);
+  }, [query]);
+
+  useEffect(() => {
+    const text = searchText.trim();
+    if (text === query) return undefined;
+    const timer = setTimeout(() => {
+      sentQuery.current = text;
+      update({ q: text });
+    }, SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchText, query, update]);
 
   const assistantActive = Boolean(assistantList);
+  const searching = query !== "";
+  const serverPage = searching ? 1 : currentPage;
 
   useEffect(() => {
-    if (assistantActive) return undefined; // the assistant's list is shown
+    if (assistantActive) return undefined;
     let ignore = false;
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        const response = await api.get("/product-with-nutrients", {
-          params: {
-            fat: fatFilter,
-            saturates: saturatesFilter,
-            sugars: sugarsFilter,
-            salt: saltFilter,
-            category: selectedCategory,
-            currentPage: currentPage,
-            limit: foodPerPage,
-          },
-        });
+    setLoading(true);
+    setFailed(false);
+    api
+      .get("/product-with-nutrients", {
+        params: {
+          fat,
+          saturates,
+          sugars,
+          salt,
+          category: selectedCategory,
+          currentPage: serverPage,
+          limit: searching ? SEARCH_LIMIT : FOOD_PER_PAGE,
+        },
+      })
+      .then((response) => {
         if (ignore) return;
-        setProduct(response.data.results);
+        setProducts(response.data.results ?? []);
         setTotalPages(response.data.totalPages);
-        setSearchTerm("");
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error("Error fetching products:", error);
-      } finally {
+        if (!ignore) setFailed(true);
+      })
+      .finally(() => {
         if (!ignore) setLoading(false);
-      }
-    };
-
-    fetchProduct();
+      });
     return () => {
       ignore = true;
     };
   }, [
     assistantActive,
-    fatFilter,
-    saltFilter,
-    saturatesFilter,
-    sugarsFilter,
+    fat,
+    saturates,
+    sugars,
+    salt,
     selectedCategory,
-    currentPage,
-    foodPerPage,
+    serverPage,
+    searching,
+    attempt,
   ]);
 
-  const handleAddToCart = async (product) => {
-    try {
-      const user = getStoredUser();
-      const userId = user?.user_id;
-      if (!user || !localStorage.getItem("token")) {
-        setErrorMessage(t("cart.loginToAdd"));
-        alert(t("cart.loginToAdd"));
-        return;
-      }
-      const response = await api.post(
-        "/cart/add",
-        {
-          userId: userId,
-          productId: product.product_id,
-        },
-        {
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+  const source = assistantList ? assistantList.products : products;
+  const matches = useMemo(() => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return source;
+    return source.filter((item) => {
+      const name = (item.product_name ?? "").toLowerCase();
+      return words.every((word) => name.includes(word));
+    });
+  }, [source, query]);
 
-      if (response.status === 200) {
-        setErrorMessage("");
-        notifyCartChanged();
-        alert(t("cart.added"));
-      } else {
-        setErrorMessage(t("cart.addFailed"));
-      }
-    } catch (error) {
-      console.error("Error adding product to cart:", error);
-      let message;
-      if (error.response?.status === 401) {
-        message = t("auth.sessionExpired");
-      } else {
-        message = t("cart.addError");
-      }
-      setErrorMessage(message);
-      alert(message);
-    }
-  };
-
-  // The assistant's list is paged here. The store's list is paged by the server.
-  const shownItems = assistantList
-    ? assistantList.products.slice(
-        (currentPage - 1) * foodPerPage,
-        currentPage * foodPerPage
-      )
-    : product;
-  const pageCount = assistantList
-    ? Math.max(1, Math.ceil(assistantList.products.length / foodPerPage))
+  const pagedHere = assistantActive || searching;
+  const pageCount = pagedHere
+    ? Math.max(1, Math.ceil(matches.length / FOOD_PER_PAGE))
     : totalPages;
-  const searchResults = searchTerm
-    ? shownItems.filter((productItem) =>
-        (productItem.product_name ?? "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase())
+  const shown = pagedHere
+    ? matches.slice(
+        (currentPage - 1) * FOOD_PER_PAGE,
+        currentPage * FOOD_PER_PAGE
       )
-    : shownItems;
-  const currentFood = searchResults;
+    : matches;
+  const busy = loading && !assistantActive;
+  const broken = failed && !assistantActive;
 
-  const paginate = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const dropAssistantList = () => {
+    if (assistantList) clearList();
   };
 
-  const handleSearchChange = (event) => {
-    const term = event.target.value;
-    setSearchTerm(term);
-  };
-
-  // The results follow the search box as the shopper types.
-  const handleKeyDown = () => {};
-
-  const handleSelectedCategory = (category) => {
-    setSelectedCategory(category);
+  const selectCategory = (category) => {
+    update({ category: category === "All" ? null : category });
     dropAssistantList();
   };
 
-  const truncate = (nameOfFood, maxLength) => {
-    if (!nameOfFood) {
-      return "";
-    }
-    if (nameOfFood.length <= maxLength) {
-      return nameOfFood;
-    }
-    return nameOfFood.substr(0, maxLength) + "...";
+  const selectLevel = (name, level) => {
+    update({ [name]: level === "all" ? null : level });
+    dropAssistantList();
   };
 
-  const renderPaginationItems = () => {
-    const maxPagesToShow = 5;
-    const middlePage = Math.ceil(maxPagesToShow / 2);
-    let startPage, endPage;
+  const clearFilters = () => {
+    update({ fat: null, saturates: null, sugars: null, salt: null });
+    dropAssistantList();
+  };
 
-    if (pageCount <= maxPagesToShow) {
-      startPage = 1;
-      endPage = pageCount;
-    } else if (currentPage <= middlePage) {
-      startPage = 1;
-      endPage = maxPagesToShow;
-    } else if (currentPage + middlePage >= pageCount) {
-      startPage = pageCount - maxPagesToShow + 1;
-      endPage = pageCount;
-    } else {
-      startPage = currentPage - middlePage + 1;
-      endPage = currentPage + middlePage - 1;
-    }
+  const showAll = () => {
+    setSearchText("");
+    update({
+      q: null,
+      category: null,
+      fat: null,
+      saturates: null,
+      sugars: null,
+      salt: null,
+    });
+    dropAssistantList();
+  };
 
-    const items = [];
-    for (let i = startPage; i <= endPage; i++) {
-      items.push(
-        <Pagination.Item
-          key={i}
-          active={i === currentPage}
-          onClick={() => paginate(i)}
-        >
-          {i}
-        </Pagination.Item>
+  const paginate = (page) => {
+    update({ page: page > 1 ? String(page) : null });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const renderResults = () => {
+    if (broken) {
+      return (
+        <div className="ts-empty">
+          <i className="fa-solid fa-plug-circle-xmark" aria-hidden="true" />
+          <h2>{t("common.loadError")}</h2>
+          <p>{t("common.loadErrorHelp")}</p>
+          <button
+            type="button"
+            className="ts-btn"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
       );
     }
-
-    if (startPage !== 1) {
-      items.unshift(<Pagination.Ellipsis key="startEllipsis" />);
+    if (busy) {
+      return (
+        <div className="ts-grid">
+          {Array.from({ length: 8 }, (_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))}
+        </div>
+      );
     }
-
-    if (endPage !== pageCount) {
-      items.push(<Pagination.Ellipsis key="endEllipsis" />);
+    if (shown.length === 0) {
+      return (
+        <div className="ts-empty">
+          <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+          <h2>{t("list.noResults")}</h2>
+          <p>{t("list.noResultsHelp")}</p>
+          <button type="button" className="ts-btn" onClick={showAll}>
+            {t("list.showAll")}
+          </button>
+        </div>
+      );
     }
-
-    return items;
+    return (
+      <>
+        <div className="ts-grid">
+          {shown.map((item) => (
+            <ProductCard
+              key={item.product_id}
+              product={item}
+              showLabel={isChecked}
+            />
+          ))}
+        </div>
+        <Pager current={currentPage} count={pageCount} onChange={paginate} />
+      </>
+    );
   };
 
   return (
     <>
-      <div className="product d-flex flex-column align-items-center w-100 h-100 mb-5">
-        <HeaderSub />
+      <HeaderSub />
+      <main id="main" className="ts-main ts-container ts-shop">
+        <h1 className="visually-hidden">{t("list.title")}</h1>
 
-        <div
-          className="product-items p-1 mx-auto d-flex gap-5"
-          style={{ marginTop: "7rem" }}
-        >
-          <div className="select-items w-25">
-            <Category
-              onSelectCategory={handleSelectedCategory}
-              selectedCategory={selectedCategory}
+        <div className="ts-toolbar">
+          <div className="ts-search" role="search">
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder={t("list.searchPlaceholder")}
+              aria-label={t("list.search")}
             />
-            <div className="mb-4"></div>
-            {isChecked && (
-              <div className="w-100">
-                <div className="w-100 d-flex justify-content-start mb-4">
-                  <h3 className="text-left fs-4">{t("list.trafficLight")}</h3>
-                </div>
-                <div className="w-100 d-flex flex-column gap-2">
-                  {[
-                    { name: "fat", label: t("nutrient.fat"), state: fatFilter, setState: setFatFilter },
-                    {
-                      name: "saturated fat",
-                      label: t("nutrient.saturatedFat"),
-                      state: saturatesFilter,
-                      setState: setSaturatesFilter,
-                    },
-                    {
-                      name: "sugars",
-                      label: t("nutrient.sugars"),
-                      state: sugarsFilter,
-                      setState: setSugarsFilter,
-                    },
-                    {
-                      name: "salt",
-                      label: t("nutrient.salt"),
-                      state: saltFilter,
-                      setState: setSaltFilter,
-                    },
-                  ].map(({ name, label: nutrientLabel, state, setState }) => (
-                    <div key={name} className="w-100">
-                      <label className="w-50 mb-2 fs-6">{nutrientLabel}:</label>
-                      <div className="d-flex w-100 gap-1 flex-wrap">
-                        {[
-                          {
-                            id: "all",
-                            label: t("level.all"),
-                            color: "secondary",
-                            textColor: "black",
-                          },
-                          {
-                            id: "low",
-                            label: t("level.low"),
-                            color: "success",
-                            textColor: "white",
-                          },
-                          {
-                            id: "medium",
-                            label: t("level.medium"),
-                            color: "warning",
-                            textColor: "white",
-                          },
-                          {
-                            id: "high",
-                            label: t("level.high"),
-                            color: "danger",
-                            textColor: "white",
-                          },
-                        ].map(({ id, label, color, textColor }) => (
-                          <div
-                            key={id}
-                            className={`w-auto bg-${color} rounded px-2 py-1 d-flex gap-1`}
-                          >
-                            <input
-                              type="radio"
-                              id={`${name.toLowerCase()}-${id}`}
-                              name={name.toLowerCase()}
-                              value={id}
-                              checked={state === id}
-                              onChange={() => {
-                                setState(id);
-                                dropAssistantList();
-                              }}
-                            />
-                            <label
-                              htmlFor={`${name.toLowerCase()}-${id}`}
-                              style={{ fontWeight: "bold", color: textColor }}
-                            >
-                              {label}
-                            </label>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            {searchText && (
+              <button
+                type="button"
+                onClick={() => setSearchText("")}
+                aria-label={t("list.clearSearch")}
+              >
+                <i className="fa-solid fa-xmark" aria-hidden="true" />
+              </button>
             )}
           </div>
+          <label className="ts-switch">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={isChecked}
+              onChange={isToggle}
+            />
+            {t("list.showLabels")}
+          </label>
+          {isChecked && (
+            <button
+              type="button"
+              className="ts-btn ts-btn--ghost ts-filter-button"
+              onClick={() => setShowFilters(true)}
+            >
+              <i className="fa-solid fa-sliders" aria-hidden="true" />
+              {t("list.filters")}
+              {activeFilters.length > 0 && <b>{activeFilters.length}</b>}
+            </button>
+          )}
+        </div>
 
-          <div className="container-fluid">
-            <div className="d-flex flex-wrap justify-content-between align-items-center search-container">
-              <div className="nav-search">
-                <div className="form-outline">
-                  <MDBInput
-                    type="text"
-                    id="formTextExample1"
-                    className="form-control"
-                    aria-describedby="textExample1"
-                    placeholder={t("list.searchPlaceholder")}
-                    value={searchTerm}
-                    onChange={handleSearchChange}
-                    onKeyDown={handleKeyDown}
-                  />
-                  {searchTerm !== "" && (
-                    <div className="search-results">
-                      {searchResults.map((productItem) => (
-                        <div
-                          key={productItem.product_id}
-                          className="search-item"
-                        >
-                          <Card.Body>
-                            <Link
-                              to={`/product-detail/${productItem.product_id}`}
-                              className="search-link"
-                            >
-                              <p>{truncate(productItem.product_name, 50)}</p>
-                            </Link>
-                          </Card.Body>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div id="textExample1" className="form-text">
-                  {t("list.searchHelp")}
-                </div>
-              </div>
+        <Category
+          onSelectCategory={selectCategory}
+          selectedCategory={selectedCategory}
+        />
 
-              <div className="form-check form-switch">
-                <input
-                  className="form-check-input switch-input"
-                  type="checkbox"
-                  role="switch"
-                  id="flexSwitchCheckChecked"
-                  checked={isChecked}
-                  onChange={isToggle}
+        <div className={`ts-shop-body ${isChecked ? "has-filter" : ""}`}>
+          {isChecked && (
+            <Offcanvas
+              show={showFilters}
+              onHide={() => setShowFilters(false)}
+              responsive="lg"
+              placement="bottom"
+              className="ts-shop-filter"
+              aria-label={t("list.filters")}
+            >
+              <Offcanvas.Header closeButton closeLabel={t("ta.close")}>
+                <Offcanvas.Title as="p">{t("list.filters")}</Offcanvas.Title>
+              </Offcanvas.Header>
+              <Offcanvas.Body>
+                <ColourFilter
+                  filters={filters}
+                  active={activeFilters.length > 0}
+                  onChange={selectLevel}
+                  onClear={clearFilters}
                 />
-                <label
-                  className="form-check-label"
-                  htmlFor="flexSwitchCheckChecked"
+                <button
+                  type="button"
+                  className="ts-btn ts-shop-filter-done"
+                  onClick={() => setShowFilters(false)}
                 >
-                  {t("list.showLabels")}
-                </label>
-              </div>
-            </div>
+                  {t("list.showResults")}
+                </button>
+              </Offcanvas.Body>
+            </Offcanvas>
+          )}
 
+          <section className="ts-shop-list" aria-busy={busy}>
             {assistantList && (
               <div className="ta-list-banner">
                 <span>
-                  <i className="fa-solid fa-wand-magic-sparkles" />{" "}
-                  {t("list.banner", {
+                  <i
+                    className="fa-solid fa-wand-magic-sparkles"
+                    aria-hidden="true"
+                  />{" "}
+                  {t(assistantList.total === 1 ? "list.bannerOne" : "list.banner", {
                     text: assistantList.texts?.[lang] ?? assistantList.text,
                     total: assistantList.total,
                     shown:
                       assistantList.total > assistantList.products.length
-                        ? t("list.bannerShown", { count: assistantList.products.length })
+                        ? t("list.bannerShown", {
+                            count: assistantList.products.length,
+                          })
                         : "",
                   })}
                 </span>
-                <button type="button" onClick={dropAssistantList}>
+                <button type="button" onClick={showAll}>
                   {t("list.showAll")}
                 </button>
               </div>
             )}
 
-            {loading && !assistantList ? (
-              <LoadingIndicator />
-            ) : (
-              <Row className="g-4 mt-2 w-100 ta-product-grid">
-                {currentFood.map((productItem) => (
-                  <Col
-                    key={productItem.product_id}
-                    xs={12}
-                    sm={12}
-                    md={6}
-                    lg={4}
-                    className={`product-col`}
+            {!assistantList && activeFilters.length > 0 && (
+              <div className="ts-active-filters">
+                {activeFilters.map(({ name, labelKey }) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => selectLevel(name, "all")}
                   >
-                    <Card
-                      className={`card-product ${
-                        !isChecked ? "no-traffic-light" : ""
-                      }`}
-                    >
-                      <Link to={`/product-detail/${productItem.product_id}`}>
-                        {productItem.img ? (
-                          <Card.Img
-                            variant="top"
-                            src={productItem.img}
-                            className="card-product-img"
-                          />
-                        ) : (
-                          <div className="no-image-placeholder">
-                            <span>{t("list.noImage")}</span>
-                          </div>
-                        )}
-                        <Card.Body className="card-product-container">
-                          <Card.Title
-                            className="card-product-title"
-                            title={productItem.product_name}
-                          >
-                            {truncate(productItem.product_name, 17)}
-                          </Card.Title>
-                          {formatPrice(productItem.price, lang) && (
-                            <p className="card-product-price fw-bold mb-1">
-                              {formatPrice(productItem.price, lang)}
-                            </p>
-                          )}
-                          {isChecked && (
-                            <TrafficLight
-                              productId={productItem.product_id}
-                              nutrients={productItem.nutrients}
-                              showText={false}
-                              mainPage={true}
-                              showPerContainer={true}
-                              theWidth="calc(203px + 3vw)"
-                            />
-                          )}
-                        </Card.Body>
-                      </Link>
-                      <div className="d-flex justify-content-center mt-auto">
-                        <Button
-                          className="button-primary button-add-to-cart"
-                          onClick={() => handleAddToCart(productItem)}
-                          aria-label={t("list.addToCart")}
-                          title={t("list.addToCart")}
-                        >
-                          <i className="fa-solid fa-cart-shopping"></i>
-                        </Button>
-                      </div>
-                    </Card>
-                  </Col>
+                    <span
+                      className={`ts-dot ts-dot--${filters[name]}`}
+                      aria-hidden="true"
+                    />
+                    {t(labelKey)}: {t(`level.${filters[name]}`)}
+                    <i className="fa-solid fa-xmark" aria-hidden="true" />
+                  </button>
                 ))}
-              </Row>
+              </div>
             )}
-          </div>
 
-        </div>
+            <p className="ts-count" role="status">
+              {searching &&
+                !busy &&
+                !broken &&
+                (matches.length === 1
+                  ? t("list.resultOne")
+                  : t("list.results", {
+                      count: formatWhole(matches.length, lang),
+                    }))}
+            </p>
 
-        <div style={{ marginTop: "6rem" }}>
-          <Pagination style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Pagination.First onClick={() => paginate(1)} />
-            <Pagination.Prev
-              onClick={() => paginate(Math.max(1, currentPage - 1))}
-            />
-            {renderPaginationItems()}
-            <Pagination.Next
-              onClick={() => paginate(Math.min(currentPage + 1, pageCount))}
-            />
-            <Pagination.Last onClick={() => paginate(pageCount)} />
-          </Pagination>
+            {renderResults()}
+          </section>
         </div>
-      </div>
+      </main>
       <AssistantPanel page={{ type: "list", category: selectedCategory }} />
       <Footer />
     </>
@@ -516,4 +406,3 @@ const Product = ({ isChecked, isToggle }) => {
 };
 
 export default Product;
-

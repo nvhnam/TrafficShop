@@ -1,0 +1,70 @@
+.ts-footer {
+  margin-top: clamp(48px, 7vw, 88px);
+  background: var(--ts-surface);
+  border-top: 1px solid var(--ts-line);
+  font-size: 0.95rem;
+}
+
+.ts-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-top: 40px;
+  padding-bottom: 32px;
+}
+
+.ts-footer-about strong {
+  color: var(--ts-ink);
+  font-size: 1.1rem;
+}
+
+.ts-footer-about p {
+  max-width: 36ch;
+  margin-top: 8px;
+  color: var(--ts-muted);
+}
+
+.ts-footer h2 {
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.ts-footer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ts-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--ts-muted);
+}
+
+.ts-footer nav a:hover {
+  color: var(--ts-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ts-footer-end {
+  padding-top: 16px;
+  padding-bottom: 24px;
+  color: var(--ts-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 767.98px) {
+  .ts-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ts-footer-end {
+    padding-bottom: 88px;
+  }
+
+  .ts-footer nav a {
+    min-height: 44px;
+  }
+}

@@ -89,7 +89,7 @@ function Message({ message, pageType, onOpenList, lang, t }) {
         <div className="ta-list">
           <span>
             <i className="fa-solid fa-list-check" />{" "}
-            {t("ta.onList", { text: meta.list.texts?.[lang] ?? meta.list.text, count: formatWhole(meta.list.total, lang) })}
+            {t(meta.list.total === 1 ? "ta.onListOne" : "ta.onList", { text: meta.list.texts?.[lang] ?? meta.list.text, count: formatWhole(meta.list.total, lang) })}
           </span>
           {pageType !== "list" && (
             <button type="button" onClick={onOpenList}>
@@ -308,7 +308,7 @@ export default function AssistantPanel({ page }) {
   if (!open) {
     return (
       <button type="button" className="ta-launcher" onClick={() => setOpen(true)}>
-        <i className="fa-solid fa-robot" /> <span>{t("ta.name")}</span>
+        <i className="fa-solid fa-robot" aria-hidden="true" /> <span>{t("ta.name")}</span>
       </button>
     );
   }
@@ -330,12 +330,15 @@ export default function AssistantPanel({ page }) {
               type="button"
               title={t("ta.profileButton")}
               aria-label={t("ta.profileButton")}
+              className="ta-profile-button"
+              aria-expanded={showProfile}
               onClick={() => setShowProfile((s) => !s)}
             >
-              <i className="fa-solid fa-user-gear" />
+              <i className="fa-solid fa-heart-pulse" aria-hidden="true" />
+              <span>{t("ta.profileButton")}</span>
             </button>
             <button type="button" title={t("ta.close")} aria-label={t("ta.close")} onClick={() => setOpen(false)}>
-              <i className="fa-solid fa-xmark" />
+              <i className="fa-solid fa-xmark" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -403,7 +406,7 @@ export default function AssistantPanel({ page }) {
           </label>
           <div className="ta-profile-actions">
             <span>{t("ta.savedLocally")}</span>
-            <button type="submit" className="ta-button">
+            <button type="submit" className="ts-btn">
               {t("ta.save")}
             </button>
           </div>
@@ -423,7 +426,7 @@ export default function AssistantPanel({ page }) {
         </details>
       )}
 
-      <div className="ta-messages" ref={listRef}>
+      <div className="ta-messages" ref={listRef} role="log" aria-live="polite">
         {messages.length === 0 && (
           <div className="ta-welcome">
             {t("ta.welcome")}
@@ -462,11 +465,12 @@ export default function AssistantPanel({ page }) {
           value={input}
           onChange={(event) => setInput(event.target.value)}
           placeholder={t("ta.placeholder")}
+          aria-label={t("ta.placeholder")}
           maxLength={2000}
           disabled={sending}
         />
         <button type="submit" disabled={sending || !input.trim()} aria-label={t("ta.send")}>
-          <i className="fa-solid fa-paper-plane" />
+          <i className="fa-solid fa-paper-plane" aria-hidden="true" />
         </button>
       </form>
       <div className="ta-footer">

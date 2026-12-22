@@ -1,9 +1,43 @@
-.bar-chrt{
-    width: 42rem;
-    height: 50rem;
-
+.ts-formats {
+  padding-top: 20px;
 }
-.polar-chrt{
-    width: 22rem;
-    height: 10rem;
+
+.ts-formats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 8px 0 24px;
+}
+
+.ts-formats-head h1 {
+  flex: 1 1 260px;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.ts-formats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 20px;
+}
+
+.ts-formats-grid .ts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ts-formats-grid h2 {
+  font-size: 1.05rem;
+}
+
+.ts-formats-grid .ts-frame {
+  margin: auto 0;
+}
+
+.ts-formats-hint {
+  margin-top: 8px;
+  color: var(--ts-muted);
+  font-size: 0.9rem;
 }

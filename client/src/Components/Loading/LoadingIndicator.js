@@ -1,17 +1,15 @@
 import React from "react";
-import Loading from "./Loading";
+import CircularProgress from "@mui/material/CircularProgress";
+import { useLanguage } from "../../i18n/language";
 
 const LoadingIndicator = () => {
+  const { t } = useLanguage();
   return (
     <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "100vh",
-      }}
+      role="status"
+      style={{ display: "grid", placeItems: "center", minHeight: "50vh" }}
     >
-      <Loading />
+      <CircularProgress aria-label={t("common.loading")} />
     </div>
   );
 };

@@ -1,21 +1,20 @@
-import React, { useState, useEffect, useRef } from "react";
-import Avatar from "@mui/material/Avatar";
-import Button from "@mui/material/Button";
-import CssBaseline from "@mui/material/CssBaseline";
+import React, { useState } from "react";
 import TextField from "@mui/material/TextField";
-import Link from "@mui/material/Link";
-import Grid from "@mui/material/Grid";
-import Box from "@mui/material/Box";
-import InputAdornment from "@mui/material/InputAdornment";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import Typography from "@mui/material/Typography";
-import Container from "@mui/material/Container";
-import { createTheme } from "@mui/material/styles";
 import { api, API_URL } from "../../utils/api";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { notifyAuthChanged } from "../../utils/auth";
-import GoogleButton from "react-google-button";
 import { useLanguage } from "../../i18n/language";
+import AuthLayout, { AuthMessage } from "./AuthLayout";
+import PasswordField from "./PasswordField";
+
+const GoogleMark = () => (
+  <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+  </svg>
+);
 
 const Login = () => {
   const [values, setValues] = useState({
@@ -24,10 +23,16 @@ const Login = () => {
   });
   const [errors, setErrors] = useState({});
   const [loginError, setLoginError] = useState("");
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
-  const [success, setSuccess] = useState(false);
   const location = useLocation();
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
+  const query = new URLSearchParams(location.search);
+  const arrivalError = {
+    invalid_token: t("login.verifyFailed"),
+    google_link: t("login.googleLink"),
+  }[query.get("error")];
+  const verified = query.get("success") === "valid_token";
 
   const validate = () => {
     const newErrors = {};
@@ -54,82 +59,36 @@ const Login = () => {
     setErrors(newErrors);
   };
 
-  const [currentUser, setCurrentUser] = useState(
-    JSON.parse(localStorage.getItem("user") || null)
-  );
-
-  const hasAlerted = useRef(false);
-
-  useEffect(() => {
-    if (hasAlerted.current) return;
-
-    const queryParameter = new URLSearchParams(location.search);
-
-    if (queryParameter.get("error") === "invalid_token") {
-      window.alert(t("login.verifyFailed"));
-    } else if (queryParameter.get("error") === "google_link") {
-      window.alert(t("login.googleLink"));
-    } else if (queryParameter.get("success") === "valid_token") {
-      window.alert(t("login.verifyOk"));
+  const errorText = (err) => {
+    if (!err.response) return t("login.network");
+    const { status, data } = err.response;
+    if (status === 401) {
+      return `${data?.error || t("login.invalid")}\n${t("login.googleHint")}`;
     }
+    if (status === 403) return data?.error || t("login.notAllowed");
+    return t("login.failed");
+  };
 
-    hasAlerted.current = true;
-  }, [location, t]);
-
-  useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem("user", JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem("user");
-    }
-    notifyAuthChanged();
-  }, [currentUser]);
-
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const formErrors = validate();
-    if (Object.keys(formErrors).length === 0) {
-      api
-        .post(
-          "/auth/login",
-          JSON.stringify(values),
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        )
-        .then((res) => {
-          // axios rejects non-2xx, so only success reaches here.
-          setCurrentUser(res.data.user);
-          const token = res.data.token;
-          setSuccess(true);
-          setLoginError("");
-          localStorage.setItem("token", token);
-          notifyAuthChanged();
-          setTimeout(() => navigate("/"), 100);
-        })
-        .catch((err) => {
-          console.error("Error:", err);
-          const status = err.response?.status;
-          if (!err.response) {
-            setLoginError(t("login.network"));
-            window.alert(t("login.network"));
-          } else if (status === 401) {
-            window.alert(
-              `${err.response.data?.error || t("login.invalid")}\n${t("login.googleHint")}`
-            );
-          } else if (status === 403) {
-            window.alert(err.response.data?.error || t("login.notAllowed"));
-          } else {
-            setLoginError(t("login.failed"));
-            window.alert(t("login.failed"));
-          }
-          setSuccess(false);
-        });
-    } else {
+    if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
-      window.alert(t("login.fillAll"));
+      document.getElementById(formErrors.email ? "email" : "password")?.focus();
+      return;
+    }
+    setSending(true);
+    setLoginError("");
+    try {
+      const res = await api.post("/auth/login", values);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+      localStorage.setItem("token", res.data.token);
+      notifyAuthChanged();
+      navigate("/product-list");
+    } catch (err) {
+      console.error("Error:", err);
+      setLoginError(errorText(err));
+      setSending(false);
     }
   };
 
@@ -137,112 +96,52 @@ const Login = () => {
     window.location.href = `${API_URL}/auth/google`;
   };
 
-  const defaultTheme = createTheme();
-
-  function Copyright(props) {
-    return (
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        align="center"
-        {...props}
-      >
-        {`${t("login.copyright")} `}
-        <Link color="inherit" href="/">
-          TrafficShop
-        </Link>{" "}
-        {new Date().getFullYear()}
-        {"."}
-      </Typography>
-    );
-  }
-
   return (
-    <Container component="main" maxWidth="xs">
-      <CssBaseline />
-      <Box
-        sx={{
-          marginTop: 8,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-        }}
+    <AuthLayout title={t("login.title")} lead={t("login.lead")}>
+      <AuthMessage>{loginError || arrivalError}</AuthMessage>
+      {verified && !loginError && (
+        <AuthMessage type="success">{t("login.verifyOk")}</AuthMessage>
+      )}
+      <button
+        type="button"
+        className="ts-btn ts-btn--ghost"
+        onClick={handleGoogleLogin}
       >
-        <Avatar sx={{ m: 1, bgcolor: "primary.main" }}>
-          <LockOutlinedIcon />
-        </Avatar>
-        <Typography component="h1" variant="h5">
-          {t("login.title")}
-        </Typography>
-        <div className="mt-5 mb-2 w-100 d-flex justify-content-center align-items-center">
-          <GoogleButton
-            label={t("login.google")}
-            onClick={handleGoogleLogin}
-            // The Vietnamese label needs more than the default 240px.
-            style={{ width: lang === "vi" ? "272px" : "240px" }}
-          />
-        </div>
-        <div className="w-75 d-flex align-items-center my-3">
-          <hr
-            className="flex-grow-1 w-50 align-items-center d-flex border-2 border-dark"
-            style={{ height: "1px", padding: "2px" }}
-          />
-          <span className="mx-2 text-muted fw-bold">{t("login.or")}</span>
-          <hr
-            className="flex-grow-1 w-50 border-2 border-dark"
-            style={{ height: "1px", padding: "2px" }}
-          />
-        </div>
-
-        <Box component="form" onSubmit={handleSubmit}>
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            id="email"
-            label={t("login.email")}
-            name="email"
-            autoComplete="email"
-            autoFocus
-            value={values.email}
-            onChange={handleChange}
-            error={!!errors.email}
-            helperText={errors.email}
-          />
-
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            name="password"
-            label={t("login.password")}
-            type="password"
-            id="password"
-            autoComplete="current-password"
-            value={values.password}
-            onChange={handleChange}
-            error={!!errors.password}
-            helperText={errors.password}
-          />
-          <Button
-            type="submit"
-            fullWidth
-            variant="contained"
-            sx={{ mt: 3, mb: 2 }}
-          >
-            {t("login.submit")}
-          </Button>
-          <Grid container>
-            <Grid item>
-              <Link href="/signup" variant="body2">
-                {t("login.noAccount")}
-              </Link>
-            </Grid>
-          </Grid>
-        </Box>
-      </Box>
-      <Copyright sx={{ mt: 8, mb: 4 }} />
-    </Container>
+        <GoogleMark />
+        {t("login.google")}
+      </button>
+      <div className="ts-auth-or">{t("login.or")}</div>
+      <form onSubmit={handleSubmit} noValidate>
+        <TextField
+          required
+          fullWidth
+          id="email"
+          type="email"
+          label={t("login.email")}
+          name="email"
+          autoComplete="email"
+          value={values.email}
+          onChange={handleChange}
+          error={!!errors.email}
+          helperText={errors.email}
+        />
+        <PasswordField
+          autoComplete="current-password"
+          value={values.password}
+          onChange={handleChange}
+          error={!!errors.password}
+          helperText={errors.password}
+        />
+        <button type="submit" className="ts-btn ts-btn--lg" disabled={sending}>
+          {t("login.submit")}
+        </button>
+      </form>
+      <p className="ts-auth-switch">
+        <Link to="/signup" className="ts-link">
+          {t("login.noAccount")}
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

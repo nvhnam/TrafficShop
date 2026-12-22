@@ -1,0 +1,65 @@
+.ts-toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 1090;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+}
+
+.ts-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--ts-radius);
+  background: var(--ts-ink);
+  color: #fff;
+  font-size: 0.95rem;
+  box-shadow: var(--ts-shadow-lg);
+  animation: ts-toast-in 0.2s ease-out;
+}
+
+.ts-toast > i {
+  color: var(--ts-light-green);
+}
+
+.ts-toast--error > i {
+  color: #ffb4a3;
+}
+
+.ts-toast a {
+  flex: none;
+  padding: 10px 4px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ts-toast button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--ts-radius-sm);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.ts-toast button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ts-toast :focus-visible {
+  outline-color: #fff;
+}
+
+@keyframes ts-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

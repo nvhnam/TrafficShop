@@ -1,0 +1,58 @@
+.ts-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.ts-frame figcaption {
+  margin-bottom: 14px;
+  color: var(--ts-ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.ts-frame-ri {
+  margin-top: 12px;
+  color: var(--ts-ink);
+  font-weight: 600;
+}
+
+.ts-frame-typical {
+  margin-top: 4px;
+  color: var(--ts-muted);
+  font-size: 0.9rem;
+}
+
+.ts-frame-loading {
+  width: 100%;
+  height: 280px;
+}
+
+.ts-chart {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+}
+
+.ts-chart--bar {
+  height: 300px;
+}
+
+.ts-chart--polar {
+  max-width: 440px;
+  height: 320px;
+}
+
+@media (max-width: 479.98px) {
+  .ts-chart--polar {
+    height: 260px;
+  }
+
+  .ts-chart--bar {
+    height: 260px;
+  }
+}

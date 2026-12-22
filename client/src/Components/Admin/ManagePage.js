@@ -26,7 +26,7 @@ function TabPanel(props) {
     >
       {value === index && (
         <Box sx={{ p: 3 }}>
-          <Typography>{children}</Typography>
+          <Typography component="div">{children}</Typography>
         </Box>
       )}
     </div>
@@ -58,7 +58,7 @@ export default function HorizontalTabs() {
     return (
       <div>
         <HeaderSub />
-        <div style={{ marginTop: "6rem", textAlign: "center" }}>
+        <div style={{ marginTop: "4rem", textAlign: "center" }}>
           <p>Admin access required. Please log in with an admin account.</p>
           <Link to="/login">Go to login</Link>
         </div>
@@ -69,14 +69,15 @@ export default function HorizontalTabs() {
   return (
     <div>
       <HeaderSub />
-      <div style={{ marginTop: "6rem" }}>
+      <main id="main" className="ts-main ts-container" style={{ paddingTop: 24 }}>
         <Box
           sx={{
             flexGrow: 1,
             bgcolor: "background.paper",
             display: "flex",
             flexDirection: "column",
-            height: 600,
+            minHeight: 600,
+            borderRadius: 2,
           }}
         >
           <Tabs
@@ -109,7 +110,7 @@ export default function HorizontalTabs() {
             <UserTable />
           </TabPanel>
         </Box>
-      </div>
+      </main>
     </div>
   );
 }
