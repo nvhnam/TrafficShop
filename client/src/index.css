@@ -1,0 +1,42 @@
+@import url("./css/index.css");
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+button {
+  font-family: "Poppins", sans-serif !important;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-acent-1-begie-1st) !important;
+  color: var(--color-black-1-1st);
+}
+
+a {
+  text-decoration: none !important;
+  color: unset !important;
+}
+
+.button-primary {
+  background-color: var(--color-secondary-1-orange-1st) !important;
+  color: var(--color-black-1-1st) !important;
+  border-radius: calc(10px + 10vw) !important;
+  padding: calc(3px + 0.1vw) calc(20px + 1vw) !important;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.button-primary:hover {
+  transform: scale(1.02);
+  opacity: 0.8;
+}

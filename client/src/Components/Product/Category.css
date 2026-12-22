@@ -1,0 +1,7 @@
+.custom-dropdown-item {
+    display: flex;
+    justify-content: space-between;
+}
+
+.rs-dropdown-menu-toggle-icon svg {
+}

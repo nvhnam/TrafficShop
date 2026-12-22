@@ -1,0 +1,66 @@
+/* The language switch of the top bar (the flags: Flag.css). */
+.lang-switch .dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lang-switch-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.lang-switch .dropdown-menu {
+  min-width: 11rem;
+  padding: 0.35rem;
+  border: 1px solid #ecdcc4;
+  border-radius: 10px;
+  background: #fffaf2;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.right-navbar .lang-switch .lang-switch-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 7px;
+  color: #1f1f1f;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.right-navbar .lang-switch .lang-switch-item:hover,
+.right-navbar .lang-switch .lang-switch-item:focus {
+  background: #fbeedb;
+  color: #1f1f1f;
+  text-decoration: none;
+}
+
+.right-navbar .lang-switch .lang-switch-item.active,
+.right-navbar .lang-switch .lang-switch-item:active {
+  background: #f6dfbd;
+  color: #1f1f1f;
+}
+
+.lang-switch-item .fa-check {
+  margin-left: auto;
+  color: #d89834;
+}
+
+/* In the folded menu (phones), the list opens in place, under the switch. */
+@media (max-width: 767.98px) {
+  .lang-switch .dropdown-toggle {
+    justify-content: center;
+  }
+
+  .navbar .lang-switch .dropdown-menu {
+    position: static;
+    width: max-content;
+    margin: 0.25rem auto 0.5rem;
+  }
+}

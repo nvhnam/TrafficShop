@@ -1,0 +1,8 @@
+/* The flags (Flag.js). */
+.ts-flag {
+  display: inline-block;
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  vertical-align: middle;
+}

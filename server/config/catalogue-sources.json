@@ -1,0 +1,26 @@
+{
+  "default": "openfood",
+  "sources": {
+    "openfood": {
+      "provider": "mysql",
+      "profile": {
+        "label": "Open Food Facts",
+        "currency": null,
+        "nameLanguage": "fr",
+        "searchHint": "Most names are French: use French words, for example yaourt, chocolat, biscuit, fromage, jus."
+      }
+    },
+    "tesco": {
+      "provider": "file",
+      "adapter": "tesco",
+      "data": "data/tesco_groceries_dataset.csv",
+      "adapterConfig": "catalogue/sources/tesco.config.json",
+      "profile": {
+        "label": "Tesco UK",
+        "currency": "GBP",
+        "nameLanguage": "en",
+        "searchHint": "Names are English, as sold in UK shops: use English words, for example yoghurt, chocolate, biscuits, cheese, juice."
+      }
+    }
+  }
+}

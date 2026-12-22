@@ -1,0 +1,141 @@
+.main-home {
+  padding-top: 100px;
+  overflow: hidden;
+  background-image: url(../../asset/bG-h.png);
+  background-position: top;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  max-width: 100%;
+  width: 90%;
+  margin: auto;
+}
+
+.left_main-home {
+  flex: 5.5;
+  padding-left: 50px;
+}
+
+.right_main-home {
+  flex: 4.5;
+}
+
+.left_main-home h3 {
+  font-weight: 600;
+  font-size: 26px;
+  margin-bottom: 20px;
+  color: #fa74aa;
+  margin-top: 50px;
+  text-align: left;
+}
+
+.left_main-home h1 {
+  font-size: 60px;
+  font-weight: 700;
+  color: #262626;
+  margin-bottom: 20px;
+  line-height: 1;
+}
+
+.desciption_main-home ul {
+  list-style: none;
+  margin-top: 20px;
+  margin-bottom: 40px;
+  padding-left: 0;
+}
+
+.desciption_main-home li {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.desciption_main-home i {
+  width: 35px;
+  height: 35px;
+  line-height: 35px;
+  text-align: center;
+  font-size: 24px;
+  color: #fff;
+  border-radius: 35px;
+  font-weight: 900;
+  background-size: 200%;
+  margin-right: 10px;
+}
+
+.btn-quote {
+  padding: 20px 35px;
+  font-size: 15px;
+  font-weight: 500;
+  background-size: 200%;
+  border: 1px solid transparent;
+  transition: all 0.5s;
+  border-radius: 30px;
+  color: #fff;
+  text-transform: uppercase;
+  line-height: 1.2;
+  cursor: pointer;
+  display: block;
+  margin: auto;
+}
+
+.main-home__img img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Responsive Adjustments */
+@media only screen and (max-width: 1024px) {
+  .main-home {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .left_main-home,
+  .right_main-home {
+    width: 100%;
+    padding: 0 20px;
+  }
+
+  .left_main-home h1 {
+    font-size: 50px;
+  }
+
+  .btn-quote {
+    font-size: 14px;
+    padding: 12px 28px;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .main-home {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .left_main-home h1 {
+    font-size: 42px;
+  }
+
+  .desciption_main-home ul {
+    text-align: center;
+  }
+
+  .main-home__img img {
+    width: 80%;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .left_main-home h1 {
+    font-size: 32px;
+  }
+
+  .btn-quote {
+    font-size: 12px;
+    padding: 10px 25px;
+  }
+}
