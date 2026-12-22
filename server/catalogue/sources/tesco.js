@@ -163,6 +163,11 @@ const REQUIRED_COLUMNS = [
   "serving_size", "nutrition", "scraped_at", "brand", "ingredients", "product_origin",
 ];
 
+function pickImage(row, sku, config) {
+  if (Object.hasOwn(config.skuImages, sku)) return config.skuImages[sku];
+  return (row.images.split(config.imageSeparator)[0] ?? "").trim();
+}
+
 export function parseTesco(csvText, config) {
   const rules = compileRules(config);
   const rows = parseCsv(csvText);
@@ -228,7 +233,7 @@ export function parseTesco(csvText, config) {
 
     const packSizeText = normaliseSize(row.pack_size);
     const group = pickGroup(row, aisleKey, summary, config);
-    const img = (row.images.split(config.imageSeparator)[0] ?? "").trim();
+    const img = pickImage(row, String(id), config);
 
     seenIds.add(id);
     increment(summary.byGroup, group);

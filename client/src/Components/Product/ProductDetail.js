@@ -129,12 +129,21 @@ const ProductDetail = ({ isChecked }) => {
               style={{ backgroundColor: "#FDEED8" }}
               className="pd_item w-25 p-0 rounded"
             >
-              <img
-                src={product.img}
-                className="rounded-top w-100 h-100px mb-3"
-                style={{ objectFit: "contain", height: "300px" }}
-                alt={product.name}
-              />
+              {product.img ? (
+                <img
+                  src={product.img}
+                  className="rounded-top w-100 h-100px mb-3"
+                  style={{ objectFit: "contain", height: "300px" }}
+                  alt={product.product_name}
+                />
+              ) : (
+                <div
+                  className="d-flex align-items-center justify-content-center mb-3"
+                  style={{ height: "300px" }}
+                >
+                  <span>{t("list.noImage")}</span>
+                </div>
+              )}
               <h3 className="text-center">{product.product_name}</h3>
 
               <p className="mt-3" style={{ textAlign: "left" }}>

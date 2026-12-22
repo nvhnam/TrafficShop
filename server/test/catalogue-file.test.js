@@ -158,6 +158,16 @@ test("grouping: aisle map, department map, default with unmapped record", () => 
   assert.equal(override.products[0].group, "Salty snacks");
 });
 
+test("images: first link by default, per-product override, empty when none fits", () => {
+  assert.equal(parseOne({}).products[0].img, "https://x/a.jpg");
+  const withImages = (skuImages) => parseTesco(csvOf([sampleRow({})]), { ...config, skuImages }).products[0];
+  assert.equal(withImages({ 1: "https://y/c.jpg" }).img, "https://y/c.jpg");
+  assert.equal(withImages({ 1: "https://y/c.jpg" }).imgSmall, "https://y/c.jpg");
+  assert.equal(withImages({ 1: "" }).img, "");
+  const ids = new Set(parsed.products.map((p) => String(p.id)));
+  assert.deepEqual(Object.keys(config.skuImages).filter((sku) => !ids.has(sku)), []);
+});
+
 test("real csv: counts, validity, groups, nutrients", () => {
   const { products, summary } = parsed;
   assert.ok(products.length >= 140 && products.length <= 165, `kept ${products.length}`);

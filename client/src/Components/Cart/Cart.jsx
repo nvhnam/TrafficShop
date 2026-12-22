@@ -131,12 +131,18 @@ const Cart = ({ isChecked }) => {
                         height: "10rem",
                       }}
                     >
-                      <img
-                        style={{ objectFit: "fill" }}
-                        className="w-100 h-100 overflow-hidden rounded"
-                        src={item.img}
-                        alt={item.product_name}
-                      />
+                      {item.img ? (
+                        <img
+                          style={{ objectFit: "fill" }}
+                          className="w-100 h-100 overflow-hidden rounded"
+                          src={item.img}
+                          alt={item.product_name}
+                        />
+                      ) : (
+                        <div className="w-100 h-100 d-flex align-items-center justify-content-center">
+                          <span>{t("list.noImage")}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="w-25 d-flex flex-column justify-content-center align-items-start">

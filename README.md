@@ -50,6 +50,8 @@ The catalogue comes from a configurable source. Set `CATALOGUE_SOURCE` to `tesco
 - **Tesco UK groceries** (`tesco`): the Kaggle dataset by Crawl Feeds (CC0), read from `server/data/tesco_groceries_dataset.csv`. English names and GBP prices; read-only.
 - **Open Food Facts** (`openfood`): the Open Food Facts dataset on Kaggle, stored in MySQL (`datafood/openfood.sql`). Mostly French names, no prices.
 
+Some Tesco UK products use photos from [Open Food Facts](https://world.openfoodfacts.org), licensed under CC BY-SA.
+
 ---
 
 ## ⭐ Support This Project
