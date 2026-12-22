@@ -3,7 +3,7 @@ import { getRepository } from "../catalogue/index.js";
 
 const catalogue = express.Router();
 
-catalogue.get("/catalogue", async (req, res) => {
+catalogue.get("/catalogue-info", async (req, res) => {
   try {
     const repository = await getRepository();
     res.json(await repository.info());
