@@ -7,7 +7,7 @@
 
 .ts-footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 32px;
   padding-top: 40px;
   padding-bottom: 32px;
@@ -58,6 +58,10 @@
 @media (max-width: 767.98px) {
   .ts-footer-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .ts-footer-about {
+    grid-column: 1 / -1;
   }
 
   .ts-footer-end {

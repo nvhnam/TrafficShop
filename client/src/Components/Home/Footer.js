@@ -23,13 +23,6 @@ const Footer = () => {
           <Link to="/login">{t("nav.login")}</Link>
           <Link to="/signup">{t("nav.signup")}</Link>
         </nav>
-        <nav aria-label={t("footer.project")}>
-          <h2>{t("footer.project")}</h2>
-          <a href="https://github.com/nvhnam/TrafficShop/tree/main">
-            {t("footer.source")}
-          </a>
-          <a href="https://nguyenviethoangnam.vercel.app/">{t("footer.team")}</a>
-        </nav>
       </div>
       <div className="ts-container ts-footer-end">
         © {new Date().getFullYear()} TrafficShop

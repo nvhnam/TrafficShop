@@ -20,9 +20,9 @@ const sendVerificationMail = async (email, username, token) => {
     SERVER_URL || `http://localhost:${SERVER_PORT}`
   }/auth/verify/${token}`;
   await transporter.sendMail({
-    from: `NutriGuiding <${process.env.USER_EMAIL}>`,
+    from: `TrafficShop <${process.env.USER_EMAIL}>`,
     to: `${username} <${email}>`,
-    subject: "Verify account registration for NutriGuiding",
+    subject: "Verify account registration for TrafficShop",
     html: `
       <h3>Dear ${username},</h3></br>
       <p>Click the link to verify your email: <a href="${verificationLink}">${verificationLink}</a></p>`,

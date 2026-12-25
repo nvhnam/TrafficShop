@@ -1,135 +1,136 @@
-# 🛒 TrafficShop
+# TrafficShop
 
-TrafficShop is an online grocery platform that integrates **visual nutrition labeling** and an **AI assistant** to help Vietnamese online grocery shoppers make healthier, more informed choices. Building on user-centered design and AI, TrafficShop combines traffic-light nutrient labels with a conversational agent for personalized guidance.
+TrafficShop is an online grocery shop that shows traffic-light nutrition labels on its products and has an AI shop assistant. The interface is available in English and Vietnamese.
 
----
+## Features
 
-## ✨ Project Highlights  
+- **Traffic-light labels**: fat, saturates, sugars and salt in green, amber or red, based on the UK front-of-pack criteria.
+- **Nutrition charts**: each product can also be viewed as a bar, pie or polar chart.
+- **Product list**: search, categories and filters by label colour.
+- **Prices**: shown on product cards, product pages and in the cart, for catalogue sources that have prices.
+- **Shop assistant** on the product list, product and cart pages:
+  - calculates a daily energy target from the shopper's profile
+  - filters products by food group and label colour
+  - answers product questions from the store's own data
+  - checks the cart against the daily target
+  - checks each reply against the store's data before showing it
+- **Accounts**: email registration with verification, and Google sign-in.
+- **Admin page**: manages products, nutrients, categories, users and records.
 
-- **Four visualization modes** on each product: Traffic Light Labels, Bar Charts, Pie Charts, Polar Charts  
-- **Behavioral impact study** showing the presence of traffic-light labels reduce unhealthy nutrient selections  
-- **Integrated AI shop assistant** that answers from the store's own product data and label rules, filters products, and checks the cart  
-- **Empirical user studies** (N=24, 22, 21) demonstrating perceived usefulness, usability (SUS = 77.4), and high AI helpfulness  
-- **Prototype built** with React.js frontend, Node.js/Express.js backend and MySQL database
+## Tech stack
 
----
+| Area | Technology |
+|------|------------|
+| Client | React, React Router, MUI, Bootstrap, Chart.js |
+| Server | Node.js 22, Express |
+| Assistant | Vercel AI SDK, Google Gemini |
+| Database | MySQL |
+| Hosting | Vercel |
 
-## 📚 Publication  
+## Project structure
 
-- **"TrafficShop: Designing Visual Nutrition Support with AI Assistance for Online Grocery Shoppers in Vietnam"**  
-- Submitting to *International Journal of Human-Computer Studies*.  
-- Traffic-light labels & AI assistant evaluated across three user studies
-- Empirical evidence on visualization preferences, behavioral influence, and UX implications
+| Path | Contents |
+|------|----------|
+| `client/` | React app |
+| `server/api/` | Express entry point |
+| `server/assistant/` | Shop assistant: tools, label rules, targets and reply checks |
+| `server/catalogue/` | Catalogue sources and adapters |
+| `server/config/` | Label thresholds, catalogue sources and mail settings |
+| `server/test/` | Server tests |
+| `datafood/openfood.sql` | Database schema and Open Food Facts data |
+| `scripts/check-thresholds.mjs` | Checks that the client and server use the same label thresholds |
 
----
+## Catalogue sources
 
-## 👨‍💻 Contributors
+Set `CATALOGUE_SOURCE` to choose the source. The default is `openfood`.
 
-- **Nguyen Viet Hoang Nam** (Project Lead, Web Developer, Data Processing)   
-- **Tran Bao Tu** (UI/UX Designer, Poster, Slides Creator)  
-- **Nguyen Song Huy** (AI Integration)  
-- **Dr. Vi Chi Thanh** (Research Supervisor & Guidance)   
+- **`openfood`**: Open Food Facts products stored in MySQL. Most names are French, and there are no prices.
+- **`tesco`**: Tesco UK groceries, read from `server/data/tesco_groceries_dataset.csv`. English names and GBP prices; read-only.
 
----
+The Tesco data is a Kaggle dataset by Crawl Feeds (CC0). Some Tesco products use photos from [Open Food Facts](https://world.openfoodfacts.org), licensed under CC BY-SA.
 
-## 🧠 Technologies Used
+## Getting started
 
-| Area               | Tech Stack                                              |
-|--------------------|---------------------------------------------------------|
-| Visualization      | React.js, Chart.js, Bootstrap                           |
-| AI & Backend       | Node.js, Express, Vercel AI SDK, Gemini                 |
-| Data Processing    | Plain JavaScript catalogue adapters (Tesco UK groceries CSV, Open Food Facts via MySQL) |
-| Deployment & Tools | GitHub, Vercel, FilessIO (DB)                           |
+You need Node.js 22 and MySQL. MySQL stores accounts and carts, so both catalogue sources need it.
 
----
+### 1. Load the database
 
-## 📦 Data Source 
+From the project root. The script creates a database named `openfood`.
 
-The catalogue comes from a configurable source. Set `CATALOGUE_SOURCE` to `tesco` or `openfood`.
+```bash
+mysql -u your_user -p < datafood/openfood.sql
+```
 
-- **Tesco UK groceries** (`tesco`): the Kaggle dataset by Crawl Feeds (CC0), read from `server/data/tesco_groceries_dataset.csv`. English names and GBP prices; read-only.
-- **Open Food Facts** (`openfood`): the Open Food Facts dataset on Kaggle, stored in MySQL (`datafood/openfood.sql`). Mostly French names, no prices.
+### 2. Start the server
 
-Some Tesco UK products use photos from [Open Food Facts](https://world.openfoodfacts.org), licensed under CC BY-SA.
+Create `server/.env`:
 
----
+```ini
+PORT=8080
+CLIENT_URL=http://localhost:3000
+SERVER_URL=http://localhost:8080
+BACKEND_URL=http://localhost:8080
 
-## ⭐ Support This Project
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=your_user
+DB_PASSWORD=your_password
+DB_NAME=openfood
 
-If **TrafficShop** inspires your work or study:
+JWT_SECRET=a_long_random_string
+SESSION_SECRET=another_long_random_string
 
-- 🌟 Please consider giving this repository a **star** on [GitHub](https://github.com/nvhnam/TrafficShop).
-- 📄 Cite our upcoming paper in your research (updating)
-- 📨 Contribute ideas or fork & PR improvements
+CATALOGUE_SOURCE=openfood
 
-> 🆓 The **TrafficShop** is free to use for research and educational purposes **with proper citation**. Commercial use or redistribution is **not permitted**.
+# Shop assistant
+GOOGLE_GENERATIVE_AI_API_KEY=
 
----
+# Google sign-in (the server does not start without a client ID)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+USER_PROFILE_URL=https://www.googleapis.com/oauth2/v3/userinfo
 
-## 🚀 Features
+# Gmail account that sends verification emails
+USER_EMAIL=
+APP_PASSWORD=
+```
 
-- 🖼️ **Product Pages** with four nutrition visualizations  
-- 💷 **Prices** on the shop cards, the product page and the cart, with a total per currency (for sources that have prices)  
-- 🧠 **AI Shop Assistant** on the product list, product and cart pages:
-  - Daily energy targets from a personal profile  
-  - Product filtering by food group and traffic-light colours  
-  - Questions about any product, answered from the store's own data  
-  - A cart check against the daily targets  
-  - Every reply checked against the store's data before it is shown  
-- 🌐 **English and Vietnamese** interface; the assistant answers in the shop's language  
-- ⚡ **Real-time interaction** and smooth, mobile-friendly UI  
-- 🔍 **Behavioral insights** captured via the analyzed SUS and user studies  
+Optional settings: `GEMINI_MODELS` and `GEMINI_API_KEYS` (comma-separated fallbacks), and `TARGET_POLICY` (`activity` or `bmr`).
 
----
-
-## 🛠️ Getting Started
-
-### Clone & install
-<pre>
-git clone https://github.com/nvhnam/TrafficShop.git
-cd TrafficShop
-</pre>  
-
-### Import the sample data
-Make sure you have MySQL running, then create a database and load the SQL file (users, carts, records and the Open Food Facts rows): 
-<pre>
-# in your MySQL client shell
-CREATE DATABASE TrafficShop;
-EXIT;
-# back in your terminal
-mysql -u your_user -p TrafficShop < datafood/openfood.sql
-</pre>
-
-### Start the backend (Node.js / Express)
-<pre>
+```bash
 cd server
 npm install
-# configure your .env with DB credentials, CATALOGUE_SOURCE (tesco or openfood) and any API keys
-npm start          
-</pre>
-   
-### Start the frontend (React.js)   
-<pre>
-cd ../client
+npm start
+```
+
+### 3. Start the client
+
+Create `client/.env`:
+
+```ini
+REACT_APP_URL=http://localhost:8080
+```
+
+In a second terminal, from the project root:
+
+```bash
+cd client
 npm install
 npm start
-</pre>
+```
 
----
+## Tests
 
-## 📈 Future Work
+From the project root:
 
-- Mobile & AR integration for on-the-go nutrient overlays
-- Expanded local database with authentic Vietnamese product labels
-- Longitudinal field study in real e-commerce platforms
-- Enhanced AI: deeper personalization, voice interface
+```bash
+npm --prefix server test
+```
 
----
+```bash
+node scripts/check-thresholds.mjs
+```
 
-## 📩 Contact
+## License
 
-For questions or collaborations:
-
-- 📧 Email: nvhnam01@gmail.com
-- 👨‍💻 Portfolio: https://nguyenviethoangnam.vercel.app/
-- 📝 LinkedIn: https://www.linkedin.com/in/nvhnam01/
+See [LICENSE](LICENSE).
